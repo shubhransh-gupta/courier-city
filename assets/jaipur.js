@@ -123,16 +123,57 @@ function buildJantarMantar(b) {
 }
 
 function buildJaipurFill(b) {
-  for (let x = -LT / 2 + 12; x <= LT / 2 - 12; x += 26) {
+  const forestColors = [P.leaf, 0x3b6330, 0x4f7f3f, 0xd8a832, 0xd96838];
+  const towerColors = [P.pink, P.terracotta, P.pinkDark, P.sandstone];
+
+  // Continuous Pink City havelis & skyline towers along south side
+  for (let x = -LT / 2 + 8; x <= LT / 2 - 8; x += 18) {
     const wx = wrapX(x);
-    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 34)) continue;
+    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 32)) continue;
     const seed = Math.abs(Math.sin(wx * 0.19));
-    const h = 10 + Math.floor(seed * 24);
-    b.box(wx, 0.4, 38, 13, h, 11, seed > 0.5 ? P.pink : P.terracotta);
-    b.box(wx, 0.4 + h, 38, 13.8, 0.8, 11.8, P.whiteTrim);
-    b.put(Ts.dome(12), wx, 1.2 + h, 38, 2.6, 3.0, 2.6, P.pinkDark);
-    b.cyl(wx, 0.4, 25.5, 0.22, 4.6, P.bark);
-    b.put(Ts.blob(1), wx, 5.0, 25.5, 4.8, 4.0, 4.8, P.leaf);
+    const h = 14 + Math.floor(seed * 32);
+    const col = towerColors[Math.abs(Math.floor(wx)) % towerColors.length];
+    b.box(wx, 0.4, 38 + seed * 10, 13, h, 11, col);
+    b.box(wx, 0.4 + h, 38 + seed * 10, 13.8, 0.8, 11.8, P.whiteTrim);
+    for (let wy = 4; wy < h - 2; wy += 4.5) {
+      b.box(wx, wy, 32.3 + seed * 10, 9.6, 1.3, 0.3, wy % 9 < 4.5 ? P.glow : P.pinkDark);
+    }
+    b.put(Ts.dome(12), wx, 1.2 + h, 38 + seed * 10, 5.2, 5.8, 5.2, P.pinkDark);
+    b.cyl(wx, 0.4, 25.5, 0.24, 5.0, P.bark);
+    b.put(Ts.blob(1), wx, 5.4, 25.5, 6.0, 4.8, 6.0, P.leaf);
+  }
+
+  // Aravalli Dense Forest Belt (south ridge, z = 62..118)
+  for (let x = -LT / 2; x < LT / 2; x += 14) {
+    const wx = wrapX(x);
+    for (let z = 62; z <= 118; z += 13) {
+      const tx = wrapX(wx + Math.sin(wx * 0.29 + z * 0.17) * 4.0);
+      const tz = z + Math.cos(wx * 0.21 + z * 0.23) * 3.5;
+      const scale = 0.9 + Math.abs(Math.sin(tx * 0.13 + tz * 0.17)) * 0.95;
+      const col = forestColors[Math.abs(Math.floor(tx + tz)) % forestColors.length];
+      b.cyl(tx, 0.2, tz, 0.32 * scale, 5.2 * scale, P.bark);
+      b.put(Ts.blob(1), tx, 5.0 * scale, tz, 7.8 * scale, 6.2 * scale, 7.8 * scale, col);
+    }
+  }
+
+  // North lakeside forest & Rajput skyline (z = -46..-104)
+  for (let x = -LT / 2; x < LT / 2; x += 16) {
+    const wx = wrapX(x);
+    for (const zBand of [-46, -62, -78, -94]) {
+      const tx = wrapX(wx + Math.cos(wx * 0.23 + zBand * 0.19) * 3.8);
+      const tz = zBand + Math.sin(wx * 0.17 + zBand * 0.21) * 3.2;
+      const scale = 0.85 + Math.abs(Math.cos(tx * 0.11 + tz * 0.17)) * 0.9;
+      const col = forestColors[Math.abs(Math.floor(tx * 2 + tz)) % forestColors.length];
+      b.cyl(tx, 0.2, tz, 0.30 * scale, 4.8 * scale, P.bark);
+      b.put(Ts.blob(1), tx, 4.8 * scale, tz, 7.4 * scale, 5.8 * scale, 7.4 * scale, col);
+    }
+  }
+
+  // North lakeside heritage pavilions & lamps
+  for (let x = -LT / 2 + 10; x < LT / 2 - 10; x += 36) {
+    const wx = wrapX(x);
+    b.box(wx, 0.4, -34, 10, 8, 8, P.pink);
+    b.put(Ts.dome(12), wx, 8.4, -34, 8.0, 6.0, 8.0, P.gold);
   }
 }
 

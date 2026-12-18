@@ -99,18 +99,33 @@ function buildSarnathStupa(b) {
 }
 
 function buildVaranasiFill(b) {
-  for (let x = -LT / 2 + 10; x <= LT / 2 - 10; x += 24) {
+  const forestColors = [V.leaf, 0x355e2e, 0x4f7f3f, 0xd8a832, 0xd96b27];
+
+  for (let x = -LT / 2 + 8; x <= LT / 2 - 8; x += 18) {
     const wx = wrapX(x);
-    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 34)) continue;
+    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 32)) continue;
     const seed = Math.abs(Math.sin(wx * 0.17));
-    const h = 11 + Math.floor(seed * 20);
-    b.box(wx, 0.4, 38, 12, h, 11, seed > 0.5 ? V.saffron : V.sandstone);
-    b.box(wx, 0.4 + h, 38, 12.6, 0.8, 11.6, V.terracotta);
-    if (seed > 0.65) {
-      b.put(Ts.dome(12), wx, 1.2 + h, 38, 2.4, 3.6, 2.4, V.gold);
+    const h = 14 + Math.floor(seed * 26);
+    b.box(wx, 0.4, 38 + seed * 8, 12.5, h, 11, seed > 0.5 ? V.saffron : V.sandstone);
+    b.box(wx, 0.4 + h, 38 + seed * 8, 13.2, 0.8, 11.8, V.terracotta);
+    if (seed > 0.55) {
+      b.put(Ts.dome(12), wx, 1.2 + h, 38 + seed * 8, 6.0, 8.0, 6.0, V.gold);
     }
-    b.cyl(wx, 0.4, 25.5, 0.22, 4.6, V.bark);
-    b.put(Ts.blob(1), wx, 5.0, 25.5, 4.8, 4.0, 4.8, V.leaf);
+    b.cyl(wx, 0.4, 25.5, 0.24, 5.0, V.bark);
+    b.put(Ts.blob(1), wx, 5.4, 25.5, 5.8, 4.6, 5.8, V.leaf);
+  }
+
+  // Dense lush forest belt on south side (z = 58..112) and opposite Ganga bank (z = -38..-96)
+  for (let x = -LT / 2; x < LT / 2; x += 15) {
+    const wx = wrapX(x);
+    for (const zBand of [60, 74, 88, 102, -40, -56, -72, -88]) {
+      const tx = wrapX(wx + Math.sin(wx * 0.25 + zBand * 0.19) * 3.8);
+      const tz = zBand + Math.cos(wx * 0.19 + zBand * 0.23) * 3.4;
+      const scale = 0.9 + Math.abs(Math.sin(tx * 0.12 + tz * 0.16)) * 0.9;
+      const col = forestColors[Math.abs(Math.floor(tx + tz)) % forestColors.length];
+      b.cyl(tx, 0.2, tz, 0.32 * scale, 5.0 * scale, V.bark);
+      b.put(Ts.blob(1), tx, 5.0 * scale, tz, 7.6 * scale, 6.0 * scale, 7.6 * scale, col);
+    }
   }
 }
 
