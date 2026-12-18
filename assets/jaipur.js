@@ -25,11 +25,11 @@ const P = {
 };
 
 const stations = [
-  { x: 0, name: "Hawa Mahal", native: "हवा महल", zone: "hawamahal" },
-  { x: 251, name: "Jantar Mantar", native: "जंतर मंतर", zone: "jantarmantar" },
-  { x: 502, name: "Jal Mahal", native: "जल महल", zone: "jalmahal" },
-  { x: -251, name: "Johari Bazaar", native: "जौहरी बाज़ार", zone: "johari" },
-  { x: -502, name: "Amber Fort", native: "आमेर क़िला", zone: "amber" }
+  { id: "hawamahal", x: 0, en: "HAWA MAHAL", label: "Hawa Mahal", hi: "हवा महल", code: "HWMH" },
+  { id: "jantarmantar", x: 251, en: "JANTAR MANTAR", label: "Jantar Mantar", hi: "जंतर मंतर", code: "JNTM" },
+  { id: "jalmahal", x: 502, en: "JAL MAHAL", label: "Jal Mahal", hi: "जल महल", code: "JLMH" },
+  { id: "johari", x: -251, en: "JOHARI BAZAAR", label: "Johari Bazaar", hi: "जौहरी बाज़ार", code: "JHRB" },
+  { id: "amber", x: -502, en: "AMBER FORT", label: "Amber Fort", hi: "आमेर क़िला", code: "AMBF" }
 ];
 
 function terrainH(x, z) {
@@ -52,7 +52,7 @@ function zoneAt(x) {
     const d = Math.abs(wrapX(x - s.x));
     if (d < bestD) { bestD = d; best = s; }
   }
-  return best.zone;
+  return { deva: best.hi, latin: best.label };
 }
 
 function buildRoads(b) {
@@ -81,11 +81,11 @@ function buildHawaMahal(b) {
     const count = Math.floor(w / 4);
     for (let i = -Math.floor(count / 2); i <= Math.floor(count / 2); i++) {
       b.box(hx + i * 3.6, y + 1.4, hz - d / 2 - 0.15, 1.8, 2.6, 0.4, P.glow);
-      b.put(Ts.dome, hx + i * 3.6, y + 4.1, hz - d / 2, 1.1, 1.4, 1.0, P.pinkDark);
+      b.put(Ts.dome(12), hx + i * 3.6, y + 4.1, hz - d / 2, 1.1, 1.4, 1.0, P.pinkDark);
     }
     y += h + 0.6;
   }
-  b.put(Ts.dome, hx, y, hz, 3.2, 4.2, 3.2, P.pinkDark);
+  b.put(Ts.dome(12), hx, y, hz, 6.4, 8.0, 6.4, P.pinkDark);
   b.cyl(hx, y + 4.0, hz, 0.25, 2.5, P.gold);
 }
 
@@ -96,7 +96,7 @@ function buildAmberFort(b) {
   b.box(ax, 18.4, az, 54, 1.5, 22, P.whiteTrim);
   for (const dx of [-24, 0, 24]) {
     b.cyl(ax + dx, 4.4, az - 10, 4.2, 22, P.sandstone);
-    b.put(Ts.dome, ax + dx, 26.4, az - 10, 4.5, 5.2, 4.5, P.gold);
+    b.put(Ts.dome(12), ax + dx, 26.4, az - 10, 8.4, 10.4, 8.4, P.gold);
   }
 }
 
@@ -107,10 +107,10 @@ function buildJalMahal(b) {
   b.box(jx, 10.7, jz, 28, 1.0, 19.5, P.whiteTrim);
   for (const dx of [-10, 10]) {
     for (const dz of [-6, 6]) {
-      b.put(Ts.dome, jx + dx, 11.7, jz + dz, 2.8, 3.6, 2.8, P.pinkDark);
+      b.put(Ts.dome(12), jx + dx, 11.7, jz + dz, 2.8, 3.6, 2.8, P.pinkDark);
     }
   }
-  b.put(Ts.dome, jx, 11.7, jz, 4.5, 5.5, 4.5, P.whiteTrim);
+  b.put(Ts.dome(12), jx, 11.7, jz, 4.5, 5.5, 4.5, P.whiteTrim);
 }
 
 function buildJantarMantar(b) {
@@ -119,7 +119,7 @@ function buildJantarMantar(b) {
   // Samrat Yantra giant triangular sundial
   b.box(mx - 6, 1.4, mz, 4.5, 22, 12, P.whiteTrim);
   b.box(mx + 10, 1.4, mz, 14, 10, 14, P.pink);
-  b.put(Ts.dome, mx + 10, 11.4, mz, 5.5, 5.5, 5.5, P.gold);
+  b.put(Ts.dome(12), mx + 10, 11.4, mz, 11.0, 11.0, 11.0, P.gold);
 }
 
 function buildJaipurFill(b) {
@@ -130,7 +130,7 @@ function buildJaipurFill(b) {
     const h = 10 + Math.floor(seed * 24);
     b.box(wx, 0.4, 38, 13, h, 11, seed > 0.5 ? P.pink : P.terracotta);
     b.box(wx, 0.4 + h, 38, 13.8, 0.8, 11.8, P.whiteTrim);
-    b.put(Ts.dome, wx, 1.2 + h, 38, 2.6, 3.0, 2.6, P.pinkDark);
+    b.put(Ts.dome(12), wx, 1.2 + h, 38, 2.6, 3.0, 2.6, P.pinkDark);
     b.cyl(wx, 0.4, 25.5, 0.22, 4.6, P.bark);
     b.put(Ts.blob(1), wx, 5.0, 25.5, 4.8, 4.0, 4.8, P.leaf);
   }

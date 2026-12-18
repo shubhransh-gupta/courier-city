@@ -690,14 +690,14 @@ function buildBaraImambara(b) {
   // Nine arched Nawabi portals along front facade
   for (let i = -3; i <= 3; i++) {
     b.box(bx + i * 6.4, 2.0, bz - 4.1, 3.8, 7.6, 0.8, C.darkTeak);
-    b.put(Ts.dome, bx + i * 6.4, 9.6, bz - 4.0, 2.1, 1.6, 0.6, C.sandstone);
+    b.put(Ts.dome(12), bx + i * 6.4, 9.6, bz - 4.0, 3.8, 3.2, 1.0, C.sandstone);
   }
   // Ornate parapet chhatris & central dome
   for (let i = -2; i <= 2; i++) {
     buildAwadhiChhatri(b, bx + i * 9.8, 15.7, bz + 4, 1.8, 3.4, C.whitePlaster);
   }
-  b.put(Ts.dome, bx, 15.7, bz + 4, 6.2, 7.2, 6.2, C.whitePlaster);
-  b.cyl(bx, 22.9, bz + 4, 0.35, 3.0, C.domeGold);
+  b.put(Ts.dome(12), bx, 15.7, bz + 4, 12.4, 14.0, 12.4, C.whitePlaster);
+  b.cyl(bx, 22.7, bz + 4, 0.35, 3.0, C.domeGold);
   // Twin flanking minarets
   for (const sx of [-28, 28]) {
     b.cyl(bx + sx, 1.6, bz - 8, 1.9, 26, C.cream);
@@ -723,7 +723,7 @@ function buildGhantaGhar(b) {
   // Gothic pointed spire
   b.box(gx, 31.8, gz, 7.6, 1.2, 7.6, C.cream);
   b.cyl(gx, 33.0, gz, 2.8, 6.0, C.terracotta);
-  b.put(Ts.dome, gx, 38.8, gz, 2.6, 6.8, 2.6, C.terracotta);
+  b.put(Ts.dome(12), gx, 38.8, gz, 5.6, 12.8, 5.6, C.terracotta);
   b.cyl(gx, 45.2, gz, 0.25, 3.2, C.domeGold);
 }
 
@@ -737,13 +737,13 @@ function buildChotaImambara(b) {
   b.box(cx, 1.8, cz, 32, 10.5, 16, C.whitePlaster);
   b.box(cx, 12.3, cz, 34, 1.2, 17.5, C.domeGold);
   // Signature golden dome
-  b.put(Ts.dome, cx, 13.5, cz, 7.2, 9.0, 7.2, C.domeGold);
-  b.cyl(cx, 22.5, cz, 0.35, 3.4, C.domeGold);
+  b.put(Ts.dome(12), cx, 13.5, cz, 14.0, 16.0, 14.0, C.domeGold);
+  b.cyl(cx, 21.5, cz, 0.35, 3.4, C.domeGold);
   // Corner golden cupolas
   for (const dx of [-13, 13]) {
     buildAwadhiChhatri(b, cx + dx, 13.5, cz, 2.6, 4.8, C.domeGold);
     b.cyl(cx + dx * 1.45, 1.8, cz - 8, 1.4, 22, C.whitePlaster);
-    b.put(Ts.dome, cx + dx * 1.45, 23.8, cz - 8, 1.8, 3.2, 1.8, C.domeGold);
+    b.put(Ts.dome(12), cx + dx * 1.45, 23.8, cz - 8, 3.0, 5.6, 3.0, C.domeGold);
   }
 }
 
@@ -759,7 +759,7 @@ function buildVidhanSabha(b) {
   b.box(vx, 13.8, vz, 54, 1.6, 20, C.cream);
   // Central rotunda & dome
   b.cyl(vx, 15.4, vz, 8.8, 5.2, C.sandstone);
-  b.put(Ts.dome, vx, 20.6, vz, 8.6, 7.8, 8.6, C.whitePlaster);
+  b.put(Ts.dome(12), vx, 20.6, vz, 17.6, 15.6, 17.6, C.whitePlaster);
   b.cyl(vx, 28.4, vz, 0.3, 6.2, C.domeGold);
 }
 
@@ -769,12 +769,12 @@ function buildAmbedkarPark(b) {
   b.box(ax, 0.2, az, 54, 1.4, 30, C.sandstone);
   // Grand sandstone Stupa dome
   b.cyl(ax, 1.6, az, 12.0, 6.0, C.sandstoneDark);
-  b.put(Ts.dome, ax, 7.6, az, 11.2, 9.8, 11.2, C.sandstone);
+  b.put(Ts.dome(12), ax, 7.6, az, 24.0, 19.6, 24.0, C.sandstone);
   b.cyl(ax, 17.4, az, 0.5, 4.0, C.domeGold);
   // Tall memorial obelisk towers
   for (const ox of [-22, -14, 14, 22]) {
     b.box(ax + ox, 1.6, az - 10, 2.8, 22, 2.8, C.sandstoneDark);
-    b.put(Ts.dome, ax + ox, 23.6, az - 10, 1.6, 3.0, 1.6, C.domeGold);
+    b.put(Ts.dome(12), ax + ox, 23.6, az - 10, 3.2, 5.6, 3.2, C.domeGold);
   }
 }
 
