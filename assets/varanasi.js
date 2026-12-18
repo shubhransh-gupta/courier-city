@@ -24,11 +24,11 @@ const V = {
 };
 
 const stations = [
-  { x: 0, name: "Dashashwamedh Ghat", native: "दशाश्वमेध घाट", zone: "dashashwamedh" },
-  { x: 251, name: "Kashi Vishwanath", native: "काशी विश्वनाथ", zone: "vishwanath" },
-  { x: 502, name: "Assi Ghat", native: "अस्सी घाट", zone: "assi" },
-  { x: -251, name: "Sarnath Stupa", native: "सारनाथ स्तूप", zone: "sarnath" },
-  { x: -502, name: "BHU Gate", native: "काशी हिंदू विश्वविद्यालय", zone: "bhu" }
+  { id: "dashashwamedh", x: 0, en: "DASHASHWAMEDH GHAT", label: "Dashashwamedh Ghat", hi: "दशाश्वमेध घाट", code: "DSMG" },
+  { id: "vishwanath", x: 251, en: "KASHI VISHWANATH", label: "Kashi Vishwanath", hi: "काशी विश्वनाथ", code: "KSVW" },
+  { id: "assi", x: 502, en: "ASSI GHAT", label: "Assi Ghat", hi: "अस्सी घाट", code: "ASSI" },
+  { id: "sarnath", x: -251, en: "SARNATH STUPA", label: "Sarnath Stupa", hi: "सारनाथ स्तूप", code: "SRNT" },
+  { id: "bhu", x: -502, en: "BHU GATE", label: "BHU Gate", hi: "काशी हिंदू विश्वविद्यालय", code: "BHUG" }
 ];
 
 function terrainH(x, z) {
@@ -51,7 +51,7 @@ function zoneAt(x) {
     const d = Math.abs(wrapX(x - s.x));
     if (d < bestD) { bestD = d; best = s; }
   }
-  return best.zone;
+  return { deva: best.hi, latin: best.label };
 }
 
 function buildRoads(b) {
@@ -62,13 +62,14 @@ function buildRoads(b) {
 }
 
 function buildGhatsAndAarti(b) {
-  for (let x = -LT / 2; x < LT / 2; x += 20) {
+  let idx = 0;
+  for (let x = -LT / 2; x < LT / 2; x += 20, idx++) {
     // Stepped stone ghats descending into the Ganga
     for (let s = 0; s < 4; s++) {
       b.box(x, 0.2 - s * 0.35, 6 - s * 2.8, 20.2, 0.4, 3.0, V.sandstone);
     }
     // Evening Ganga Aarti glowing diya lamps
-    if (Math.abs(x) % 40 === 0) {
+    if (idx % 2 === 0) {
       b.box(x, 0.4, -2.2, 1.2, 1.2, 1.2, V.diya);
       // Moored wooden boat on the Ganga
       b.box(x + 6, -0.5, -14, 7.5, 0.9, 2.2, V.darkWood);
@@ -83,7 +84,7 @@ function buildKashiVishwanath(b) {
   // Twin iconic golden shikharas
   for (const dx of [-7, 7]) {
     b.cyl(vx + dx, 14.4, vz, 4.5, 9.0, V.gold);
-    b.put(Ts.dome, vx + dx, 23.4, vz, 4.8, 11.0, 4.8, V.gold);
+    b.put(Ts.dome(12), vx + dx, 23.4, vz, 9.0, 21.2, 9.0, V.gold);
     b.cyl(vx + dx, 34.0, vz, 0.3, 4.0, V.diya);
   }
 }
@@ -93,7 +94,7 @@ function buildSarnathStupa(b) {
   b.box(sx, 0.4, sz, 44, 1.4, 30, V.cream);
   // Dhamek Stupa monumental cylinder + dome
   b.cyl(sx, 1.8, sz, 11.5, 16, V.terracotta);
-  b.put(Ts.dome, sx, 17.8, sz, 11.2, 10.5, 11.2, V.sandstone);
+  b.put(Ts.dome(12), sx, 17.8, sz, 23.0, 20.4, 23.0, V.sandstone);
   b.cyl(sx, 28.0, sz, 0.5, 4.0, V.gold);
 }
 
@@ -106,7 +107,7 @@ function buildVaranasiFill(b) {
     b.box(wx, 0.4, 38, 12, h, 11, seed > 0.5 ? V.saffron : V.sandstone);
     b.box(wx, 0.4 + h, 38, 12.6, 0.8, 11.6, V.terracotta);
     if (seed > 0.65) {
-      b.put(Ts.dome, wx, 1.2 + h, 38, 2.4, 3.6, 2.4, V.gold);
+      b.put(Ts.dome(12), wx, 1.2 + h, 38, 2.4, 3.6, 2.4, V.gold);
     }
     b.cyl(wx, 0.4, 25.5, 0.22, 4.6, V.bark);
     b.put(Ts.blob(1), wx, 5.0, 25.5, 4.8, 4.0, 4.8, V.leaf);
