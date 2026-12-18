@@ -20,7 +20,7 @@ import {
   b as makeBus,
   s as makeScooter,
   a as makeTempo,
-  h as makeCar
+  t as makeCar
 } from "./vehicles-models-4uC7lOzT.js";
 
 import { b as buildTerrain } from "./ground-VheAI4Mv.js";
@@ -141,6 +141,8 @@ function gomtiRiverZ(x) {
 
 function terrainH(x, z) {
   const wx = wrapX(x);
+  // Keep road corridor flat at y = 0.0 so traffic (y = 0.05) has 100% visible wheels
+  if (Math.abs(z - 17) < 6.4) return 0.0;
   const rZ = gomtiRiverZ(wx);
   const riverDist = Math.abs(z - rZ);
   const riverHalfW = 20;
@@ -160,11 +162,7 @@ function terrainH(x, z) {
   // General Plain with subtle Awadh undulation
   const basePlain = 0.25;
   const hillUndulation = (Math.sin(wx * 0.015) + Math.cos(z * 0.02)) * 0.12;
-
-  // Hazratganj Promenade slight rise
-  const ganjRise = Math.abs(wx) < 60 && Math.abs(z - 17) < 18 ? 0.2 : 0;
-
-  return basePlain + hillUndulation + ganjRise;
+  return basePlain + hillUndulation;
 }
 
 function groundColor(x, z, elev, r) {
@@ -262,19 +260,19 @@ function zoneAt(x, z) {
 
 function buildRoads(b) {
   const L = LT;
-  // Southern arterial avenue (z = 17)
-  b.box(0, 0.26, 17, L, 0.02, 9.6, C.asphalt, { solid: false, floor: true });
-  b.box(0, 0.28, 17, L, 0.01, 0.16, C.laneYellow, { bucket: "noshadow" });
-  b.box(0, 0.28, 12.4, L, 0.01, 0.14, C.laneWhite, { bucket: "noshadow" });
-  b.box(0, 0.28, 21.6, L, 0.01, 0.14, C.laneWhite, { bucket: "noshadow" });
+  // Southern arterial avenue (z = 17) aligned so Pa traffic (y = 0.05) has 100% visible wheels
+  b.box(0, 0.01, 17, L, 0.02, 9.6, C.asphalt, { solid: false, floor: true });
+  b.box(0, 0.035, 17, L, 0.01, 0.16, C.laneYellow, { bucket: "noshadow" });
+  b.box(0, 0.035, 12.4, L, 0.01, 0.14, C.laneWhite, { bucket: "noshadow" });
+  b.box(0, 0.035, 21.6, L, 0.01, 0.14, C.laneWhite, { bucket: "noshadow" });
 
   // Footpaths along south avenue
-  b.box(0, 0.44, 23.2, L, 0.32, 2.8, C.kerbStone, { solid: false, floor: true });
-  b.box(0, 0.44, 10.8, L, 0.32, 2.8, C.kerbStone, { solid: false, floor: true });
+  b.box(0, 0.12, 23.2, L, 0.22, 2.8, C.kerbStone, { solid: false, floor: true });
+  b.box(0, 0.12, 10.8, L, 0.22, 2.8, C.kerbStone, { solid: false, floor: true });
 
   // Kerb edge stones
   for (let zSide of [12.2, 21.8]) {
-    b.box(0, 0.46, zSide, L, 0.12, 0.24, C.kerbDark);
+    b.box(0, 0.16, zSide, L, 0.10, 0.24, C.kerbDark);
   }
 }
 
@@ -778,6 +776,134 @@ function buildAmbedkarPark(b) {
   }
 }
 
+function buildLaMartiniere(b) {
+  // Constantia — La Martiniere College (-380, 48)
+  const lx = -380;
+  const lz = 48;
+  // Grand sweeping lawn & raised plinth
+  b.box(lx, 0.2, lz, 70, 0.8, 30, C.lawnGreen);
+  b.box(lx, 1.0, lz, 58, 1.6, 20, C.sandstoneDark);
+  // Central European-Mughal grand block
+  b.box(lx, 2.6, lz, 38, 14, 15, C.cream);
+  b.box(lx, 16.6, lz, 40, 1.2, 16.5, C.creamDark);
+  // Flanking colonnaded wings
+  for (const sx of [-24, 24]) {
+    b.box(lx + sx, 2.6, lz + 1, 12, 9.5, 11, C.sandstone);
+    b.box(lx + sx, 12.1, lz + 1, 13, 0.9, 12, C.whitePlaster);
+    for (let i = -1; i <= 1; i++) {
+      b.cyl(lx + sx + i * 3.5, 2.6, lz - 4.7, 0.42, 9.2, C.whitePlaster);
+    }
+  }
+  // Front classical colonnade
+  for (let i = -4; i <= 4; i++) {
+    b.cyl(lx + i * 4.0, 2.6, lz - 7.8, 0.45, 13.5, C.whitePlaster);
+  }
+  // Iconic towering central cupola / crown
+  b.box(lx, 17.8, lz, 14, 9, 12, C.whitePlaster);
+  b.cyl(lx, 26.8, lz, 5.2, 6.5, C.cream);
+  b.put(Ts.dome(12), lx, 33.3, lz, 10.4, 9.0, 10.4, C.whitePlaster);
+  b.cyl(lx, 37.8, lz, 0.25, 5.5, C.domeGold);
+  const sign = makeShopSign("ला मार्टिनियर कॉलेज", "LA MARTINIERE COLLEGE · EST. 1845", "#1c2d4a", "#f8d888");
+  b.sign(lx, 14.5, lz - 8.2, 14, 2.4, sign, { yaw: Math.PI });
+}
+
+function buildCMHouse(b) {
+  // CM House — 5 Kalidas Marg (-125, 46)
+  const cx = -125;
+  const cz = 46;
+  // Manicured hedged compound
+  b.box(cx, 0.2, cz, 54, 0.7, 26, C.lawnGreen);
+  // Compound boundary wall & grand white gate
+  b.box(cx - 18, 0.9, cz - 12.2, 16, 2.2, 0.8, C.whitePlaster);
+  b.box(cx + 18, 0.9, cz - 12.2, 16, 2.2, 0.8, C.whitePlaster);
+  b.box(cx - 6, 0.9, cz - 12.2, 2.0, 4.2, 2.0, C.whitePlaster);
+  b.box(cx + 6, 0.9, cz - 12.2, 2.0, 4.2, 2.0, C.whitePlaster);
+  // Stately colonial-Awadhi white bungalow
+  b.box(cx, 0.9, cz + 2, 34, 9.5, 14, C.whitePlaster);
+  b.box(cx, 10.4, cz + 2, 36, 1.0, 15.6, C.cream);
+  // Deep pillared verandah portico
+  b.box(cx, 0.9, cz - 6.0, 16, 0.8, 4.2, C.promenadePaving);
+  for (let i = -3; i <= 3; i++) {
+    b.cyl(cx + i * 2.4, 1.7, cz - 7.8, 0.35, 8.2, C.whitePlaster);
+  }
+  b.box(cx, 9.9, cz - 6.0, 16.8, 0.9, 4.8, C.creamDark);
+  // Tricolor flag mast on lawn
+  b.cyl(cx - 12, 0.9, cz - 7.5, 0.14, 12.5, C.whitePlaster);
+  b.box(cx - 10.2, 12.4, cz - 7.5, 3.6, 0.6, 0.12, 0xff9933);
+  b.box(cx - 10.2, 11.8, cz - 7.5, 3.6, 0.6, 0.12, 0xffffff);
+  b.box(cx - 10.2, 11.2, cz - 7.5, 3.6, 0.6, 0.12, 0x138808);
+  const sign = makeShopSign("५ कालिदास मार्ग · मुख्यमंत्री आवास", "5 KALIDAS MARG · CM HOUSE", "#0f3d2e", "#fde047");
+  b.sign(cx, 4.2, cz - 12.9, 11, 2.0, sign, { yaw: Math.PI });
+}
+
+function buildHazratganjBazaar(b) {
+  // Vibrant Janpath Market & Sahara Ganj Victorian wings flanking Hazratganj
+  const wings = [
+    { x: -68, titleHi: "जनपथ मार्केट · हज़रतगंज", titleEn: "JANPATH MARKET · BAZAAR", bg: "#5c1a1a" },
+    { x: 68, titleHi: "हज़रतगंज बाज़ार · सहारा गंज", titleEn: "HAZRATGANJ BAZAAR", bg: "#1c2d4a" }
+  ];
+  for (const w of wings) {
+    const z = 34;
+    b.box(w.x, 0.2, z, 32, 9.8, 12, C.cream);
+    b.box(w.x, 10.0, z, 33, 0.9, 13, C.terracotta);
+    // Colorful shop awnings
+    const awningCols = [C.terracotta, 0xd97706, C.domeTeal, 0x7c2d12];
+    for (let i = -2; i <= 2; i++) {
+      b.box(w.x + i * 6.0, 4.2, z - 6.8, 5.2, 0.45, 2.2, awningCols[(i + 2) % awningCols.length]);
+      b.box(w.x + i * 6.0, 1.0, z - 6.1, 4.4, 3.0, 0.3, C.glowWarm);
+    }
+    const sign = makeShopSign(w.titleHi, w.titleEn, w.bg, "#fde047");
+    b.sign(w.x, 8.6, z - 6.3, 14, 2.2, sign, { yaw: Math.PI });
+  }
+}
+
+function build1090Chauraha(b) {
+  // 1090 Chauraha — Women Power Line Square (324, 42)
+  const x = 324;
+  const z = 42;
+  // Circular landscaped traffic island
+  b.cyl(x, 0.2, z, 14, 0.8, C.asphaltDark);
+  b.cyl(x, 1.0, z, 11.5, 0.6, C.lawnGreen);
+  b.cyl(x, 1.6, z, 7.2, 0.8, C.promenadePaving);
+  // Central sculpted glowing monument spire
+  b.cyl(x, 2.4, z, 3.2, 5.5, C.whitePlaster);
+  b.cyl(x, 7.9, z, 1.8, 14, C.terracotta);
+  b.put(Ts.dome(12), x, 21.9, z, 5.2, 5.2, 5.2, C.glowWarm);
+  b.cyl(x, 24.5, z, 0.25, 5.0, C.domeGold);
+  // Four radiating marigold/glow lamp pillars
+  for (let i = 0; i < 4; i++) {
+    const a = i * (Math.PI / 2);
+    const px = x + Math.cos(a) * 9.2;
+    const pz = z + Math.sin(a) * 9.2;
+    b.cyl(px, 1.6, pz, 0.4, 5.2, C.ironBlack);
+    b.box(px, 6.8, pz, 1.2, 1.2, 1.2, C.glowNeon);
+  }
+  const sign = makeShopSign("१०९० चौराहा · वीमेन पावर लाइन", "1090 CHAURAHA · LUCKNOW", "#701a3c", "#fde047");
+  b.sign(x, 9.0, z - 11.8, 13, 2.2, sign, { yaw: Math.PI });
+}
+
+function buildGomtiNagarRiverfrontUpgrade(b) {
+  // Arched viewing bridge + twin musical fountains + expanded illuminated promenade at x = 502
+  const x = 502;
+  // Arched pedestrian bridge spanning Gomti river
+  b.box(x, 1.2, -54, 7.5, 0.8, 46, C.promenadePaving);
+  for (const sx of [-3.6, 3.6]) {
+    b.box(x + sx, 2.0, -54, 0.45, 1.4, 46, C.whitePlaster);
+  }
+  // Glowing bridge arch towers
+  for (const pz of [-34, -74]) {
+    b.box(x - 3.6, 1.2, pz, 1.4, 9.5, 1.4, C.sandstone);
+    b.box(x + 3.6, 1.2, pz, 1.4, 9.5, 1.4, C.sandstone);
+    b.box(x, 10.2, pz, 8.8, 1.4, 1.8, C.glowWarm);
+  }
+  // Twin illuminated musical fountain rings on Gomti
+  for (const fx of [472, 532]) {
+    b.cyl(fx, -0.4, -54.7, 5.5, 0.6, C.whitePlaster);
+    b.cyl(fx, 0.2, -54.7, 2.2, 4.8, C.glowGreen);
+    b.put(Ts.sphere(8, 6), fx, 5.2, -54.7, 3.4, 2.4, 3.4, C.glowWarm);
+  }
+}
+
 function buildCityFill(b, ctx) {
   const L = LT;
 
@@ -787,8 +913,13 @@ function buildCityFill(b, ctx) {
   buildChotaImambara(b);
   buildVidhanSabha(b);
   buildAmbedkarPark(b);
+  buildLaMartiniere(b);
+  buildCMHouse(b);
+  buildHazratganjBazaar(b);
+  build1090Chauraha(b);
+  buildGomtiNagarRiverfrontUpgrade(b);
 
-  const monumentXs = [-251, 640, -625, 125, 385];
+  const monumentXs = [-251, 640, -625, 125, 385, -380, -125, -68, 68, 324];
   const towerColors = [C.cream, C.sandstone, C.whitePlaster, C.creamDark, C.terracotta, 0xcad3de];
   const forestColors = [C.leafGreen, C.leafDark, C.lawnGreen, C.gulmoharRed, C.gulmoharOrange, C.amaltasYellow];
 
@@ -1056,12 +1187,10 @@ function people(ctx) {
 function traffic() {
   return {
     seed: 55,
-    count: 88,
+    count: 54,
     lanes: [
       { z: 15.2, dir: 1 },
-      { z: 18.8, dir: -1 },
-      { z: -15.2, dir: 1 },
-      { z: -18.8, dir: -1 }
+      { z: 18.8, dir: -1 }
     ],
     kinds: [
       {
@@ -1072,10 +1201,10 @@ function traffic() {
         make: (b, t) => makeAuto(b, { seed: Math.floor(t() * 1e6), body: 0x1f5c38, top: 0xf5b82e })
       },
       {
-        w: 6,
-        v: 9.5,
+        w: 7,
+        v: 10.0,
         size: makeCar.size,
-        make: (b, t) => makeCar(b, { seed: Math.floor(t() * 1e6), color: [0xf5f5f5, 0x242426, 0x963224, 0xb84432, 0xd4af37][Math.floor(t() * 5)] })
+        make: (b, t) => makeCar(b, { seed: Math.floor(t() * 1e6), private: [0xf5f5f5, 0x242426, 0x963224, 0xb84432, 0xd4af37][Math.floor(t() * 5)] })
       },
       {
         w: 3,
@@ -1194,7 +1323,7 @@ const lucknowCity = {
   zoneAt,
   stations,
   districts,
-  start: { x: 0, z: 15.6, yaw: 0, pitch: 0.08 },
+  start: { x: 0, z: 23.0, yaw: 0, pitch: 0.08 },
   water: { level: GOMTI_WATER_Y },
   people,
   traffic,

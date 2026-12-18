@@ -33,9 +33,10 @@ const stations = [
 ];
 
 function terrainH(x, z) {
+  if (Math.abs(z - 17) < 7.2) return 0.0; // Flat road corridor for Pa traffic (y = 0.05)
   if (z < -12) return -1.1; // Man Sagar Lake edge
   if (z > 65) return 0.6 + Math.sin(x * 0.03) * 4.5; // Aravalli ridge
-  return 0.4;
+  return 0.25;
 }
 
 function groundColor(x, z) {
@@ -57,8 +58,8 @@ function zoneAt(x) {
 
 function buildRoads(b) {
   for (let x = -LT / 2; x < LT / 2; x += 24) {
-    b.box(x, 0.36, 17, 24.4, 0.16, 14, P.asphalt);
-    b.box(x, 0.44, 17, 10, 0.06, 0.35, P.laneYellow);
+    b.box(x, 0.01, 17, 24.4, 0.02, 14, P.asphalt, { solid: false, floor: true });
+    b.box(x, 0.035, 17, 10, 0.01, 0.35, P.laneYellow, { bucket: "noshadow" });
   }
 }
 
@@ -122,7 +123,86 @@ function buildJantarMantar(b) {
   b.put(Ts.dome(12), mx + 10, 11.4, mz, 11.0, 11.0, 11.0, P.gold);
 }
 
+function buildNahargarhFort(b) {
+  const x = -630, z = 54;
+  b.box(x, 0.2, z, 58, 5.0, 22, P.sandstone);
+  b.box(x, 5.2, z, 50, 12, 16, P.pinkDark);
+  b.box(x, 17.2, z, 52, 1.4, 17.5, P.whiteTrim);
+  for (const dx of [-22, 0, 22]) {
+    b.cyl(x + dx, 5.2, z - 8, 3.6, 18, P.sandstone);
+    b.put(Ts.dome(12), x + dx, 23.2, z - 8, 7.2, 7.6, 7.2, P.gold);
+  }
+}
+
+function buildPatrikaGate(b) {
+  const x = -376, z = 34;
+  b.box(x, 0.2, z, 36, 1.2, 12, P.whiteTrim);
+  const cols = [P.pink, 0x0ea5e9, 0xd97706, 0x16a34a, P.terracotta];
+  for (let i = -2; i <= 2; i++) {
+    b.box(x + i * 6.8, 1.4, z, 5.8, 14, 9.5, cols[i + 2]);
+    b.put(Ts.dome(12), x + i * 6.8, 15.4, z, 5.4, 6.0, 5.4, P.gold);
+  }
+  b.box(x, 12.2, z, 35, 1.2, 10.5, P.whiteTrim);
+}
+
+function buildBapuBazaar(b) {
+  const x = -125, z = 36;
+  b.box(x, 0.2, z, 54, 10, 16, P.pink);
+  b.box(x, 10.2, z, 55, 1.0, 17, P.whiteTrim);
+  const awningCols = [0xf97316, 0x0ea5e9, 0xe11d48, 0xeab308];
+  for (let i = -3; i <= 3; i++) {
+    b.box(x + i * 7.2, 4.0, z - 8.6, 6.2, 0.45, 2.2, awningCols[(i + 3) % awningCols.length]);
+    b.box(x + i * 7.2, 1.0, z - 8.1, 5.2, 2.8, 0.3, P.glow);
+  }
+}
+
+function buildCityPalace(b) {
+  const x = 125, z = 44;
+  b.box(x, 0.2, z, 52, 1.4, 26, P.sandstone);
+  b.box(x, 1.6, z, 44, 13, 18, P.pink);
+  b.box(x, 14.6, z, 46, 1.2, 19.5, P.whiteTrim);
+  for (const dx of [-16, 0, 16]) {
+    b.put(Ts.dome(12), x + dx, 15.8, z, dx === 0 ? 11.0 : 6.4, dx === 0 ? 12.0 : 7.0, dx === 0 ? 11.0 : 6.4, dx === 0 ? P.gold : P.whiteTrim);
+  }
+}
+
+function buildAlbertHall(b) {
+  const x = 376, z = 44;
+  b.box(x, 0.2, z, 54, 1.4, 24, P.lawn);
+  b.box(x, 1.6, z, 46, 12, 16, P.sandstone);
+  b.box(x, 13.6, z, 48, 1.2, 17.5, P.whiteTrim);
+  // Central clock dome + twin flanking domes
+  b.cyl(x, 14.8, z, 5.8, 8.5, P.sandstone);
+  b.put(Ts.dome(12), x, 23.3, z, 11.6, 11.2, 11.6, P.gold);
+  for (const dx of [-18, 18]) {
+    b.cyl(x + dx, 14.8, z, 3.6, 6.0, P.pink);
+    b.put(Ts.dome(12), x + dx, 20.8, z, 7.2, 7.6, 7.2, P.pinkDark);
+  }
+}
+
+function buildBirlaMandir(b) {
+  const x = 630, z = 44;
+  b.box(x, 0.2, z, 44, 1.6, 24, P.lawn);
+  b.box(x, 1.8, z, 32, 11, 16, P.whiteTrim);
+  // Soaring white marble shikharas
+  b.cyl(x, 12.8, z, 5.2, 11, P.whiteTrim);
+  b.put(Ts.dome(12), x, 23.8, z, 10.4, 14.0, 10.4, P.whiteTrim);
+  b.cyl(x, 30.8, z, 0.3, 4.0, P.gold);
+  for (const dx of [-11, 11]) {
+    b.cyl(x + dx, 12.8, z, 3.2, 7.0, P.whiteTrim);
+    b.put(Ts.dome(12), x + dx, 19.8, z, 6.4, 8.4, 6.4, P.whiteTrim);
+  }
+}
+
 function buildJaipurFill(b) {
+  buildNahargarhFort(b);
+  buildPatrikaGate(b);
+  buildBapuBazaar(b);
+  buildCityPalace(b);
+  buildAlbertHall(b);
+  buildBirlaMandir(b);
+
+  const monumentXs = [-630, -376, -125, 125, 376, 630];
   const forestColors = [P.leaf, 0x3b6330, 0x4f7f3f, 0xd8a832, 0xd96838];
   const towerColors = [P.pink, P.terracotta, P.pinkDark, P.sandstone];
 
@@ -130,6 +210,7 @@ function buildJaipurFill(b) {
   for (let x = -LT / 2 + 8; x <= LT / 2 - 8; x += 18) {
     const wx = wrapX(x);
     if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 32)) continue;
+    if (monumentXs.some(mx => Math.abs(wrapX(wx - mx)) < 34)) continue;
     const seed = Math.abs(Math.sin(wx * 0.19));
     const h = 14 + Math.floor(seed * 32);
     const col = towerColors[Math.abs(Math.floor(wx)) % towerColors.length];
@@ -199,7 +280,7 @@ const jaipurCity = {
     ["jantarmantar", "Calibrating Jantar Mantar's Samrat Yantra", async () => ({ build: (b) => buildJantarMantar(b) })],
     ["fill", "Building Pink City havelis & bazaars", async () => ({ build: (b) => buildJaipurFill(b) })]
   ],
-  start: { x: 0, z: 16.0, yaw: 0, pitch: 0.08 },
+  start: { x: 0, z: 23.0, yaw: 0, pitch: 0.08 },
   water: { level: -0.2 },
   preview: {
     land: 0xc9a07b,
