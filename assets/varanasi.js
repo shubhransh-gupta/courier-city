@@ -32,9 +32,10 @@ const stations = [
 ];
 
 function terrainH(x, z) {
+  if (Math.abs(z - 17) < 7.2) return 0.0; // Flat road corridor for Pa traffic (y = 0.05)
   if (z < -6) return -1.2; // Sacred Ganga river
   if (z < 6) return (z + 6) * 0.14; // Stepped ghats
-  return 0.45;
+  return 0.25;
 }
 
 function groundColor(x, z) {
@@ -56,8 +57,8 @@ function zoneAt(x) {
 
 function buildRoads(b) {
   for (let x = -LT / 2; x < LT / 2; x += 24) {
-    b.box(x, 0.36, 17, 24.4, 0.16, 14, V.asphalt);
-    b.box(x, 0.44, 17, 10, 0.06, 0.35, V.laneYellow);
+    b.box(x, 0.01, 17, 24.4, 0.02, 14, V.asphalt, { solid: false, floor: true });
+    b.box(x, 0.035, 17, 10, 0.01, 0.35, V.laneYellow, { bucket: "noshadow" });
   }
 }
 
@@ -149,7 +150,7 @@ const varanasiCity = {
     ["sarnath", "Raising Dhamek Stupa at Sarnath", async () => ({ build: (b) => buildSarnathStupa(b) })],
     ["fill", "Building ancient Kashi lanes & riverfront havelis", async () => ({ build: (b) => buildVaranasiFill(b) })]
   ],
-  start: { x: 0, z: 16.0, yaw: 0, pitch: 0.08 },
+  start: { x: 0, z: 23.0, yaw: 0, pitch: 0.08 },
   water: { level: -0.2 },
   preview: {
     land: 0xb8966e,
