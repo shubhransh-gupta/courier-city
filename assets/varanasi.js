@@ -1,0 +1,154 @@
+/**
+ * Courier City — Varanasi (वाराणसी · Kashi Ghats)
+ * Kashi Vishwanath Golden Spire, Dashashwamedh Ghat, Ganga Aarti, Sarnath Stupa & BHU.
+ */
+import lucknowCity from "./lucknow.js";
+import { w as wrapX, af as Ts } from "./preload-helper-CCnR14CO.js";
+import { b as buildTerrain } from "./ground-VheAI4Mv.js";
+
+const LT = 2 * Math.PI * 240;
+
+const V = {
+  sandstone: 0xd6b083,
+  saffron: 0xd96b27,
+  terracotta: 0xa84329,
+  gold: 0xf0be3c,
+  cream: 0xf5ead5,
+  darkWood: 0x4d311f,
+  asphalt: 0x504c48,
+  ganga: 0x2a5c6b,
+  diya: 0xffc845,
+  laneYellow: 0xf5b82e,
+  bark: 0x5a4231,
+  leaf: 0x4a783d
+};
+
+const stations = [
+  { x: 0, name: "Dashashwamedh Ghat", native: "दशाश्वमेध घाट", zone: "dashashwamedh" },
+  { x: 251, name: "Kashi Vishwanath", native: "काशी विश्वनाथ", zone: "vishwanath" },
+  { x: 502, name: "Assi Ghat", native: "अस्सी घाट", zone: "assi" },
+  { x: -251, name: "Sarnath Stupa", native: "सारनाथ स्तूप", zone: "sarnath" },
+  { x: -502, name: "BHU Gate", native: "काशी हिंदू विश्वविद्यालय", zone: "bhu" }
+];
+
+function terrainH(x, z) {
+  if (z < -6) return -1.2; // Sacred Ganga river
+  if (z < 6) return (z + 6) * 0.14; // Stepped ghats
+  return 0.45;
+}
+
+function groundColor(x, z) {
+  if (z < -6) return V.ganga;
+  if (z < 8) return V.sandstone;
+  if (z >= 10 && z <= 24) return V.asphalt;
+  return 0xb8966e;
+}
+
+function zoneAt(x) {
+  let best = stations[0];
+  let bestD = Infinity;
+  for (const s of stations) {
+    const d = Math.abs(wrapX(x - s.x));
+    if (d < bestD) { bestD = d; best = s; }
+  }
+  return best.zone;
+}
+
+function buildRoads(b) {
+  for (let x = -LT / 2; x < LT / 2; x += 24) {
+    b.box(x, 0.36, 17, 24.4, 0.16, 14, V.asphalt);
+    b.box(x, 0.44, 17, 10, 0.06, 0.35, V.laneYellow);
+  }
+}
+
+function buildGhatsAndAarti(b) {
+  for (let x = -LT / 2; x < LT / 2; x += 20) {
+    // Stepped stone ghats descending into the Ganga
+    for (let s = 0; s < 4; s++) {
+      b.box(x, 0.2 - s * 0.35, 6 - s * 2.8, 20.2, 0.4, 3.0, V.sandstone);
+    }
+    // Evening Ganga Aarti glowing diya lamps
+    if (Math.abs(x) % 40 === 0) {
+      b.box(x, 0.4, -2.2, 1.2, 1.2, 1.2, V.diya);
+      // Moored wooden boat on the Ganga
+      b.box(x + 6, -0.5, -14, 7.5, 0.9, 2.2, V.darkWood);
+    }
+  }
+}
+
+function buildKashiVishwanath(b) {
+  const vx = 251, vz = 40;
+  b.box(vx, 0.4, vz, 36, 2.0, 26, V.sandstone);
+  b.box(vx, 2.4, vz, 28, 12, 20, V.saffron);
+  // Twin iconic golden shikharas
+  for (const dx of [-7, 7]) {
+    b.cyl(vx + dx, 14.4, vz, 4.5, 9.0, V.gold);
+    b.put(Ts.dome, vx + dx, 23.4, vz, 4.8, 11.0, 4.8, V.gold);
+    b.cyl(vx + dx, 34.0, vz, 0.3, 4.0, V.diya);
+  }
+}
+
+function buildSarnathStupa(b) {
+  const sx = -251, sz = 44;
+  b.box(sx, 0.4, sz, 44, 1.4, 30, V.cream);
+  // Dhamek Stupa monumental cylinder + dome
+  b.cyl(sx, 1.8, sz, 11.5, 16, V.terracotta);
+  b.put(Ts.dome, sx, 17.8, sz, 11.2, 10.5, 11.2, V.sandstone);
+  b.cyl(sx, 28.0, sz, 0.5, 4.0, V.gold);
+}
+
+function buildVaranasiFill(b) {
+  for (let x = -LT / 2 + 10; x <= LT / 2 - 10; x += 24) {
+    const wx = wrapX(x);
+    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 34)) continue;
+    const seed = Math.abs(Math.sin(wx * 0.17));
+    const h = 11 + Math.floor(seed * 20);
+    b.box(wx, 0.4, 38, 12, h, 11, seed > 0.5 ? V.saffron : V.sandstone);
+    b.box(wx, 0.4 + h, 38, 12.6, 0.8, 11.6, V.terracotta);
+    if (seed > 0.65) {
+      b.put(Ts.dome, wx, 1.2 + h, 38, 2.4, 3.6, 2.4, V.gold);
+    }
+    b.cyl(wx, 0.4, 25.5, 0.22, 4.6, V.bark);
+    b.put(Ts.blob(1), wx, 5.0, 25.5, 4.8, 4.0, 4.8, V.leaf);
+  }
+}
+
+const varanasiCity = {
+  ...lucknowCity,
+  id: "varanasi",
+  name: "Varanasi",
+  script: "वाराणसी",
+  lang: "hi",
+  accent: "#d96b27",
+  line: "Kashi Ganga Ghats & Sarnath Loop",
+  season: "November. Dev Deepawali twilight along the Ganga: glowing diyas on Dashashwamedh Ghat, golden shikharas of Kashi Vishwanath, temple bells echoing over the river.",
+  terrainH,
+  zoneAt,
+  stations,
+  districts: [
+    ["terrain", "Carving the sacred Ganga ghats", async () => ({
+      build: (b) => { buildTerrain(b, terrainH, groundColor); buildRoads(b); buildGhatsAndAarti(b); }
+    })],
+    ["vishwanath", "Gilding Kashi Vishwanath shikharas", async () => ({ build: (b) => buildKashiVishwanath(b) })],
+    ["sarnath", "Raising Dhamek Stupa at Sarnath", async () => ({ build: (b) => buildSarnathStupa(b) })],
+    ["fill", "Building ancient Kashi lanes & riverfront havelis", async () => ({ build: (b) => buildVaranasiFill(b) })]
+  ],
+  start: { x: 0, z: 16.0, yaw: 0, pitch: 0.08 },
+  water: { level: -0.2 },
+  preview: {
+    land: 0xb8966e,
+    city: [0xd96b27, 0xd6b083, 0xa84329, 0xf0be3c, 0xf5ead5],
+    trees: [0x4a783d, 0x355e2e, 0xf5cc25],
+    hill: 0x9c7b58,
+    water: 0x2a5c6b,
+    line: 0xd96b27
+  },
+  fpsPoses: [
+    ["dashashwamedh", { x: 0, z: 12.0, yaw: 3.14, pitch: 0.02 }, 0.5, 0],
+    ["vishwanath", { x: 251, z: 16.0, yaw: 0, pitch: 0.12 }, 0, 0],
+    ["sarnath", { x: -251, z: 18.0, yaw: 0, pitch: 0.08 }, 0, 0],
+    ["planet", { x: 0, z: 20, yaw: 0, pitch: 0 }, 0.5, 1]
+  ]
+};
+
+export default varanasiCity;

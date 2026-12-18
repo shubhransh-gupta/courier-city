@@ -42,13 +42,15 @@ Select any city from the interactive **Survey of India** national boundary map, 
 - Live pulsating green status pins for all active cities with instant fly-in planetary reveal transitions.
 - Fully responsive on desktop and mobile browsers.
 
-### 🏙️ 2. Eight Rich Indian Diorama Cities
+### 🏙️ 2. Ten Rich Indian Diorama Cities
 | City | Regional Transit Line | Signature Landscapes & Landmarks |
 |------|------------------------|----------------------------------|
 | 🌊 **Mumbai** | Western Railway Suburban Line | Churchgate, Marine Drive, Chawls, Grand Road, Dadar, Arabian Sea |
 | 🌳 **Bengaluru** | Namma Metro Purple Line | Vidhana Soudha, Cubbon Park, MG Road, Indiranagar, BMTC Volvo Buses |
 | 🏛️ **Delhi** | Yellow Line Metro | Old Delhi, Chandni Chowk, Red Fort, Delhi Junction, Jama Masjid |
-| 👑 **Lucknow** | Lucknow Metro & Gomti Riverfront | Rumi Darwaza, Hazratganj Heritage Colonnades, Charbagh Junction, Gomti Riverfront, Chowk & Aminabad |
+| 👑 **Lucknow** | Lucknow Metro & Gomti Riverfront | Rumi Darwaza, Bara Imambara, Chota Imambara, Ghanta Ghar, Vidhan Sabha, Ambedkar Memorial Park, Hazratganj Colonnades, Charbagh Junction, Gomti Riverfront & Skyline Towers |
+| 🏰 **Jaipur** | Jaipur Metro Pink Line | Hawa Mahal, Amber Fort, Jal Mahal, Jantar Mantar, Johari Bazaar & Pink City Towers |
+| 🪔 **Varanasi** | Kashi Ganga Ghats & Sarnath Loop | Dashashwamedh Ghat, Kashi Vishwanath Golden Shikhara, Ganga Aarti, Assi Ghat, Sarnath Dhamek Stupa & BHU Gate |
 | 🚋 **Kolkata** | Heritage Calcutta Tramway | Howrah Bridge, BBD Bag, Park Street, Victoria Memorial, Hooghly River |
 | 🏖️ **Chennai** | MRTS Elevated Coastal Railway | Marina Beach, Chepauk, Thirumylai, Chintadripet, Bay of Bengal |
 | 🕌 **Hyderabad** | MMTS Transit & Lake Ring | Charminar, Hussain Sagar Lake, Khairatabad, Buddha Statue |
