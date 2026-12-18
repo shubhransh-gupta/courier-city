@@ -33,8 +33,8 @@ const stations = [
 
 function terrainH(x, z) {
   if (Math.abs(z - 17) < 7.2) return 0.0; // Flat road corridor for Pa traffic (y = 0.05)
-  if (z < -6) return -1.2; // Sacred Ganga river
-  if (z < 6) return (z + 6) * 0.14; // Stepped ghats
+  if (z < -6) return -2.2; // Deep Ganga riverbed below water.level = -1.0
+  if (z < 6) return -0.9 + (z + 6) * 0.1; // Stepped ghats descending into water
   return 0.25;
 }
 
@@ -65,15 +65,15 @@ function buildRoads(b) {
 function buildGhatsAndAarti(b) {
   let idx = 0;
   for (let x = -LT / 2; x < LT / 2; x += 20, idx++) {
-    // Stepped stone ghats descending into the Ganga
-    for (let s = 0; s < 4; s++) {
-      b.box(x, 0.2 - s * 0.35, 6 - s * 2.8, 20.2, 0.4, 3.0, V.sandstone);
+    // Stepped stone ghats descending into the Ganga (below water.level = -1.0)
+    for (let s = 0; s < 5; s++) {
+      b.box(x, 0.2 - s * 0.36, 6.5 - s * 2.6, 20.2, 0.42, 2.8, V.sandstone);
     }
     // Evening Ganga Aarti glowing diya lamps
     if (idx % 2 === 0) {
-      b.box(x, 0.4, -2.2, 1.2, 1.2, 1.2, V.diya);
-      // Moored wooden boat on the Ganga
-      b.box(x + 6, -0.5, -14, 7.5, 0.9, 2.2, V.darkWood);
+      b.box(x, -0.4, -2.5, 1.2, 1.2, 1.2, V.diya);
+      // Moored wooden boat resting on Ganga water (-1.0)
+      b.box(x + 6, -0.95, -14, 7.5, 0.9, 2.2, V.darkWood);
     }
   }
 }
@@ -151,7 +151,7 @@ const varanasiCity = {
     ["fill", "Building ancient Kashi lanes & riverfront havelis", async () => ({ build: (b) => buildVaranasiFill(b) })]
   ],
   start: { x: 0, z: 23.0, yaw: 0, pitch: 0.08 },
-  water: { level: -0.2 },
+  water: { level: -1.0 },
   preview: {
     land: 0xb8966e,
     city: [0xd96b27, 0xd6b083, 0xa84329, 0xf0be3c, 0xf5ead5],
