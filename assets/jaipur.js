@@ -1,0 +1,180 @@
+/**
+ * Courier City — Jaipur (जयपुर · The Pink City)
+ * Hawa Mahal, Amber Fort, Jal Mahal, Jantar Mantar, Johari Bazaar & Pink City Towers.
+ */
+import lucknowCity from "./lucknow.js";
+import { w as wrapX, af as Ts } from "./preload-helper-CCnR14CO.js";
+import { b as buildTerrain } from "./ground-VheAI4Mv.js";
+
+const LT = 2 * Math.PI * 240;
+
+const P = {
+  pink: 0xd97d6b,
+  pinkDark: 0xb85a49,
+  terracotta: 0xc2543a,
+  sandstone: 0xe6c3a1,
+  whiteTrim: 0xfbf4e9,
+  gold: 0xd4af37,
+  asphalt: 0x555250,
+  laneYellow: 0xf5b82e,
+  lawn: 0x4e7c44,
+  lake: 0x2f6a72,
+  glow: 0xffd578,
+  bark: 0x5a4231,
+  leaf: 0x568246
+};
+
+const stations = [
+  { x: 0, name: "Hawa Mahal", native: "हवा महल", zone: "hawamahal" },
+  { x: 251, name: "Jantar Mantar", native: "जंतर मंतर", zone: "jantarmantar" },
+  { x: 502, name: "Jal Mahal", native: "जल महल", zone: "jalmahal" },
+  { x: -251, name: "Johari Bazaar", native: "जौहरी बाज़ार", zone: "johari" },
+  { x: -502, name: "Amber Fort", native: "आमेर क़िला", zone: "amber" }
+];
+
+function terrainH(x, z) {
+  if (z < -12) return -1.1; // Man Sagar Lake edge
+  if (z > 65) return 0.6 + Math.sin(x * 0.03) * 4.5; // Aravalli ridge
+  return 0.4;
+}
+
+function groundColor(x, z) {
+  if (z < -12) return P.lake;
+  if (z >= 10 && z <= 24) return P.asphalt;
+  if (z > 65) return P.sandstone;
+  return 0xc9a07b;
+}
+
+function zoneAt(x) {
+  let best = stations[0];
+  let bestD = Infinity;
+  for (const s of stations) {
+    const d = Math.abs(wrapX(x - s.x));
+    if (d < bestD) { bestD = d; best = s; }
+  }
+  return best.zone;
+}
+
+function buildRoads(b) {
+  for (let x = -LT / 2; x < LT / 2; x += 24) {
+    b.box(x, 0.36, 17, 24.4, 0.16, 14, P.asphalt);
+    b.box(x, 0.44, 17, 10, 0.06, 0.35, P.laneYellow);
+  }
+}
+
+function buildHawaMahal(b) {
+  // Iconic 5-story pyramidal pink honeycomb facade
+  const hx = 0, hz = 40;
+  b.box(hx, 0.4, hz, 42, 2.0, 14, P.pinkDark);
+  const tiers = [
+    [36, 6.5, 11],
+    [30, 6.0, 9.5],
+    [24, 5.5, 8],
+    [16, 5.0, 6.5],
+    [9, 4.5, 5]
+  ];
+  let y = 2.4;
+  for (const [w, h, d] of tiers) {
+    b.box(hx, y, hz, w, h, d, P.pink);
+    b.box(hx, y + h, hz, w + 0.8, 0.6, d + 0.6, P.whiteTrim);
+    // Jharokha honeycomb windows
+    const count = Math.floor(w / 4);
+    for (let i = -Math.floor(count / 2); i <= Math.floor(count / 2); i++) {
+      b.box(hx + i * 3.6, y + 1.4, hz - d / 2 - 0.15, 1.8, 2.6, 0.4, P.glow);
+      b.put(Ts.dome, hx + i * 3.6, y + 4.1, hz - d / 2, 1.1, 1.4, 1.0, P.pinkDark);
+    }
+    y += h + 0.6;
+  }
+  b.put(Ts.dome, hx, y, hz, 3.2, 4.2, 3.2, P.pinkDark);
+  b.cyl(hx, y + 4.0, hz, 0.25, 2.5, P.gold);
+}
+
+function buildAmberFort(b) {
+  const ax = -502, az = 48;
+  b.box(ax, 0.4, az, 62, 4.0, 28, P.sandstone);
+  b.box(ax, 4.4, az, 52, 14, 20, P.pinkDark);
+  b.box(ax, 18.4, az, 54, 1.5, 22, P.whiteTrim);
+  for (const dx of [-24, 0, 24]) {
+    b.cyl(ax + dx, 4.4, az - 10, 4.2, 22, P.sandstone);
+    b.put(Ts.dome, ax + dx, 26.4, az - 10, 4.5, 5.2, 4.5, P.gold);
+  }
+}
+
+function buildJalMahal(b) {
+  const jx = 502, jz = -24;
+  b.box(jx, -1.0, jz, 30, 3.2, 22, P.sandstone);
+  b.box(jx, 2.2, jz, 26, 8.5, 18, P.pink);
+  b.box(jx, 10.7, jz, 28, 1.0, 19.5, P.whiteTrim);
+  for (const dx of [-10, 10]) {
+    for (const dz of [-6, 6]) {
+      b.put(Ts.dome, jx + dx, 11.7, jz + dz, 2.8, 3.6, 2.8, P.pinkDark);
+    }
+  }
+  b.put(Ts.dome, jx, 11.7, jz, 4.5, 5.5, 4.5, P.whiteTrim);
+}
+
+function buildJantarMantar(b) {
+  const mx = 251, mz = 42;
+  b.box(mx, 0.4, mz, 40, 1.0, 26, P.sandstone);
+  // Samrat Yantra giant triangular sundial
+  b.box(mx - 6, 1.4, mz, 4.5, 22, 12, P.whiteTrim);
+  b.box(mx + 10, 1.4, mz, 14, 10, 14, P.pink);
+  b.put(Ts.dome, mx + 10, 11.4, mz, 5.5, 5.5, 5.5, P.gold);
+}
+
+function buildJaipurFill(b) {
+  for (let x = -LT / 2 + 12; x <= LT / 2 - 12; x += 26) {
+    const wx = wrapX(x);
+    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 34)) continue;
+    const seed = Math.abs(Math.sin(wx * 0.19));
+    const h = 10 + Math.floor(seed * 24);
+    b.box(wx, 0.4, 38, 13, h, 11, seed > 0.5 ? P.pink : P.terracotta);
+    b.box(wx, 0.4 + h, 38, 13.8, 0.8, 11.8, P.whiteTrim);
+    b.put(Ts.dome, wx, 1.2 + h, 38, 2.6, 3.0, 2.6, P.pinkDark);
+    b.cyl(wx, 0.4, 25.5, 0.22, 4.6, P.bark);
+    b.put(Ts.blob(1), wx, 5.0, 25.5, 4.8, 4.0, 4.8, P.leaf);
+  }
+}
+
+const jaipurCity = {
+  ...lucknowCity,
+  id: "jaipur",
+  name: "Jaipur",
+  script: "जयपुर",
+  lang: "hi",
+  accent: "#d95f4b",
+  line: "Jaipur Metro Pink Line",
+  season: "October. Royal Rajputana dusk over Hawa Mahal, Man Sagar Lake reflections around Jal Mahal, bustling Johari Bazaar.",
+  terrainH,
+  zoneAt,
+  stations,
+  districts: [
+    ["terrain", "Sculpting the Aravalli hills & Man Sagar Lake", async () => ({
+      build: (b) => { buildTerrain(b, terrainH, groundColor); buildRoads(b); }
+    })],
+    ["hawamahal", "Raising Hawa Mahal's pink honeycomb facade", async () => ({ build: (b) => buildHawaMahal(b) })],
+    ["amber", "Fortifying Amber Fort ramparts & chhatris", async () => ({ build: (b) => buildAmberFort(b) })],
+    ["jalmahal", "Floating Jal Mahal on Man Sagar Lake", async () => ({ build: (b) => buildJalMahal(b) })],
+    ["jantarmantar", "Calibrating Jantar Mantar's Samrat Yantra", async () => ({ build: (b) => buildJantarMantar(b) })],
+    ["fill", "Building Pink City havelis & bazaars", async () => ({ build: (b) => buildJaipurFill(b) })]
+  ],
+  start: { x: 0, z: 16.0, yaw: 0, pitch: 0.08 },
+  water: { level: -0.2 },
+  preview: {
+    land: 0xc9a07b,
+    city: [0xd97d6b, 0xb85a49, 0xe6c3a1, 0xfbf4e9, 0xd4af37],
+    trees: [0x568246, 0x3b6330, 0xf5cc25],
+    hill: 0xb58d6c,
+    water: 0x2f6a72,
+    line: 0xd95f4b
+  },
+  fpsPoses: [
+    ["hawamahal", { x: 0, z: 16.0, yaw: 0, pitch: 0.1 }, 0, 0],
+    ["jantarmantar", { x: 251, z: 16.0, yaw: 0, pitch: 0.08 }, 0, 0],
+    ["jalmahal", { x: 502, z: 12.0, yaw: 3.14, pitch: 0.02 }, 0.5, 0],
+    ["amber", { x: -502, z: 18.0, yaw: 0, pitch: 0.1 }, 0, 0],
+    ["planet", { x: 0, z: 20, yaw: 0, pitch: 0 }, 0.5, 1]
+  ]
+};
+
+export default jaipurCity;

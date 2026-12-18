@@ -678,16 +678,160 @@ function buildRumiDarwaza(b, ctx) {
 // -------------------------------------------------------------
 // District 7: City Fill (Trees, Havelis, Awadhi Streetscape)
 // -------------------------------------------------------------
+function buildBaraImambara(b) {
+  const bx = -251;
+  const bz = 50;
+  // Grand raised plinth & manicured courtyard
+  b.box(bx, 0.2, bz, 64, 1.4, 34, C.sandstoneDark);
+  b.box(bx, 1.4, bz, 58, 0.6, 28, C.promenadePaving);
+  // Central vaulted hall (Bhul Bhulaiya)
+  b.box(bx, 2.0, bz + 4, 48, 12.5, 16, C.cream);
+  b.box(bx, 14.5, bz + 4, 50, 1.2, 17, C.creamDark);
+  // Nine arched Nawabi portals along front facade
+  for (let i = -3; i <= 3; i++) {
+    b.box(bx + i * 6.4, 2.0, bz - 4.1, 3.8, 7.6, 0.8, C.darkTeak);
+    b.put(Ts.dome, bx + i * 6.4, 9.6, bz - 4.0, 2.1, 1.6, 0.6, C.sandstone);
+  }
+  // Ornate parapet chhatris & central dome
+  for (let i = -2; i <= 2; i++) {
+    buildAwadhiChhatri(b, bx + i * 9.8, 15.7, bz + 4, 1.8, 3.4, C.whitePlaster);
+  }
+  b.put(Ts.dome, bx, 15.7, bz + 4, 6.2, 7.2, 6.2, C.whitePlaster);
+  b.cyl(bx, 22.9, bz + 4, 0.35, 3.0, C.domeGold);
+  // Twin flanking minarets
+  for (const sx of [-28, 28]) {
+    b.cyl(bx + sx, 1.6, bz - 8, 1.9, 26, C.cream);
+    b.cyl(bx + sx, 27.6, bz - 8, 2.3, 1.2, C.sandstone);
+    buildAwadhiChhatri(b, bx + sx, 28.8, bz - 8, 2.0, 3.8, C.domeGold);
+  }
+}
+
+function buildGhantaGhar(b) {
+  // Husainabad Clock Tower (Ghanta Ghar)
+  const gx = 640;
+  const gz = 42;
+  b.box(gx, 0.2, gz, 20, 1.2, 20, C.lawnGreen);
+  b.box(gx, 1.4, gz, 11, 2.0, 11, C.sandstoneDark);
+  b.box(gx, 3.4, gz, 8.2, 16, 8.2, C.redBrick);
+  b.box(gx, 19.4, gz, 9.0, 1.4, 9.0, C.cream);
+  b.box(gx, 20.8, gz, 6.8, 11, 6.8, C.redBrick);
+  // Glowing clock faces on all 4 sides
+  b.box(gx, 25.0, gz - 3.55, 3.8, 3.8, 0.4, C.glowWarm);
+  b.box(gx, 25.0, gz + 3.55, 3.8, 3.8, 0.4, C.glowWarm);
+  b.box(gx - 3.55, 25.0, gz, 0.4, 3.8, 3.8, C.glowWarm);
+  b.box(gx + 3.55, 25.0, gz, 0.4, 3.8, 3.8, C.glowWarm);
+  // Gothic pointed spire
+  b.box(gx, 31.8, gz, 7.6, 1.2, 7.6, C.cream);
+  b.cyl(gx, 33.0, gz, 2.8, 6.0, C.terracotta);
+  b.put(Ts.dome, gx, 38.8, gz, 2.6, 6.8, 2.6, C.terracotta);
+  b.cyl(gx, 45.2, gz, 0.25, 3.2, C.domeGold);
+}
+
+function buildChotaImambara(b) {
+  const cx = -625;
+  const cz = 46;
+  // Reflective courtyard tank
+  b.box(cx, 0.2, cz - 14, 34, 0.6, 12, C.domeTeal);
+  b.box(cx, 0.2, cz, 44, 1.6, 26, C.sandstone);
+  // Main ornate white shrine
+  b.box(cx, 1.8, cz, 32, 10.5, 16, C.whitePlaster);
+  b.box(cx, 12.3, cz, 34, 1.2, 17.5, C.domeGold);
+  // Signature golden dome
+  b.put(Ts.dome, cx, 13.5, cz, 7.2, 9.0, 7.2, C.domeGold);
+  b.cyl(cx, 22.5, cz, 0.35, 3.4, C.domeGold);
+  // Corner golden cupolas
+  for (const dx of [-13, 13]) {
+    buildAwadhiChhatri(b, cx + dx, 13.5, cz, 2.6, 4.8, C.domeGold);
+    b.cyl(cx + dx * 1.45, 1.8, cz - 8, 1.4, 22, C.whitePlaster);
+    b.put(Ts.dome, cx + dx * 1.45, 23.8, cz - 8, 1.8, 3.2, 1.8, C.domeGold);
+  }
+}
+
+function buildVidhanSabha(b) {
+  const vx = 125;
+  const vz = 48;
+  b.box(vx, 0.2, vz, 58, 1.6, 28, C.sandstoneDark);
+  b.box(vx, 1.8, vz, 52, 12, 18, C.sandstone);
+  // Grand colonnade
+  for (let i = -5; i <= 5; i++) {
+    b.cyl(vx + i * 4.4, 1.8, vz - 9.4, 0.55, 11.5, C.whitePlaster);
+  }
+  b.box(vx, 13.8, vz, 54, 1.6, 20, C.cream);
+  // Central rotunda & dome
+  b.cyl(vx, 15.4, vz, 8.8, 5.2, C.sandstone);
+  b.put(Ts.dome, vx, 20.6, vz, 8.6, 7.8, 8.6, C.whitePlaster);
+  b.cyl(vx, 28.4, vz, 0.3, 6.2, C.domeGold);
+}
+
+function buildAmbedkarPark(b) {
+  const ax = 385;
+  const az = 50;
+  b.box(ax, 0.2, az, 54, 1.4, 30, C.sandstone);
+  // Grand sandstone Stupa dome
+  b.cyl(ax, 1.6, az, 12.0, 6.0, C.sandstoneDark);
+  b.put(Ts.dome, ax, 7.6, az, 11.2, 9.8, 11.2, C.sandstone);
+  b.cyl(ax, 17.4, az, 0.5, 4.0, C.domeGold);
+  // Tall memorial obelisk towers
+  for (const ox of [-22, -14, 14, 22]) {
+    b.box(ax + ox, 1.6, az - 10, 2.8, 22, 2.8, C.sandstoneDark);
+    b.put(Ts.dome, ax + ox, 23.6, az - 10, 1.6, 3.0, 1.6, C.domeGold);
+  }
+}
+
 function buildCityFill(b, ctx) {
   const L = LT;
+
+  // Build iconic Lucknow monuments around the entire circle
+  buildBaraImambara(b);
+  buildGhantaGhar(b);
+  buildChotaImambara(b);
+  buildVidhanSabha(b);
+  buildAmbedkarPark(b);
+
+  // Skyline high-rise towers (Gomti Nagar / Hazratganj / Ring Road)
+  const towerColors = [C.cream, C.sandstone, C.whitePlaster, C.creamDark, C.terracotta, 0xcad3de];
+  for (let x = -L / 2 + 10; x <= L / 2 - 10; x += 24) {
+    const wx = wrapX(x);
+    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 34)) continue;
+
+    // Skip directly over our 5 added monumental plazas
+    const monumentXs = [-251, 640, -625, 125, 385];
+    if (monumentXs.some(mx => Math.abs(wrapX(wx - mx)) < 32)) continue;
+
+    const seed = Math.abs(Math.sin(wx * 0.137));
+    const h = 14 + Math.floor(seed * 36);
+    const w = 10 + (Math.abs(Math.cos(wx * 0.21)) * 7);
+    const d = 10 + (Math.abs(Math.sin(wx * 0.31)) * 6);
+    const col = towerColors[Math.abs(Math.floor(wx)) % towerColors.length];
+    const zBack = 42 + (seed * 18);
+
+    // Main tower shaft (south side skyline)
+    b.box(wx, 0.4, zBack, w, h, d, col);
+    // Warm lit window bands
+    for (let wy = 4; wy < h - 2; wy += 4.2) {
+      b.box(wx, wy, zBack - d / 2 - 0.15, w * 0.78, 1.3, 0.3, wy % 8.4 < 4 ? C.glowWarm : C.ironBlack);
+    }
+    // Roof crown or Nawabi chhatri accent
+    if (seed > 0.55) {
+      b.box(wx, 0.4 + h, zBack, w * 0.65, 2.2, d * 0.65, C.sandstoneDark);
+      b.cyl(wx, 2.6 + h, zBack, 0.18, 6.5, C.ironBlack);
+    } else {
+      buildAwadhiChhatri(b, wx, 0.4 + h, zBack, 2.2, 3.6, C.domeGold);
+    }
+
+    // Secondary lower Nawabi heritage shop block closer to boulevard
+    if (seed > 0.25) {
+      const sh = 6.5 + (seed * 5.0);
+      b.box(wx + 6, 0.4, 31.5, 9.5, sh, 7.5, seed > 0.5 ? C.cream : C.sandstone);
+      b.box(wx + 6, 0.4 + sh, 31.5, 10.2, 0.8, 8.2, C.terracotta);
+    }
+  }
 
   // Avenue Trees (Gulmohar, Amaltas, Neem)
   for (let x = -L / 2 + 12; x <= L / 2 - 12; x += 22) {
     const wx = wrapX(x);
-    // Don't spawn inside landmark platforms
     if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 32)) continue;
 
-    // Amaltas (Yellow) or Gulmohar (Orange-Red)
     const isAmaltas = Math.abs(wx) % 2 === 0;
     const foliageCol = isAmaltas ? C.amaltasYellow : C.gulmoharRed;
 
