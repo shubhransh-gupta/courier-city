@@ -788,66 +788,109 @@ function buildCityFill(b, ctx) {
   buildVidhanSabha(b);
   buildAmbedkarPark(b);
 
-  // Skyline high-rise towers (Gomti Nagar / Hazratganj / Ring Road)
+  const monumentXs = [-251, 640, -625, 125, 385];
   const towerColors = [C.cream, C.sandstone, C.whitePlaster, C.creamDark, C.terracotta, 0xcad3de];
-  for (let x = -L / 2 + 10; x <= L / 2 - 10; x += 24) {
-    const wx = wrapX(x);
-    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 34)) continue;
+  const forestColors = [C.leafGreen, C.leafDark, C.lawnGreen, C.gulmoharRed, C.gulmoharOrange, C.amaltasYellow];
 
-    // Skip directly over our 5 added monumental plazas
-    const monumentXs = [-251, 640, -625, 125, 385];
-    if (monumentXs.some(mx => Math.abs(wrapX(wx - mx)) < 32)) continue;
+  // 1. South-side dense skyline towers & heritage shop blocks (z = 30..62)
+  for (let x = -L / 2 + 8; x <= L / 2 - 8; x += 18) {
+    const wx = wrapX(x);
+    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 32)) continue;
+    if (monumentXs.some(mx => Math.abs(wrapX(wx - mx)) < 30)) continue;
 
     const seed = Math.abs(Math.sin(wx * 0.137));
-    const h = 14 + Math.floor(seed * 36);
-    const w = 10 + (Math.abs(Math.cos(wx * 0.21)) * 7);
+    const h = 16 + Math.floor(seed * 38);
+    const w = 11 + (Math.abs(Math.cos(wx * 0.21)) * 6.5);
     const d = 10 + (Math.abs(Math.sin(wx * 0.31)) * 6);
     const col = towerColors[Math.abs(Math.floor(wx)) % towerColors.length];
-    const zBack = 42 + (seed * 18);
+    const zBack = 42 + (seed * 16);
 
-    // Main tower shaft (south side skyline)
     b.box(wx, 0.4, zBack, w, h, d, col);
-    // Warm lit window bands
     for (let wy = 4; wy < h - 2; wy += 4.2) {
-      b.box(wx, wy, zBack - d / 2 - 0.15, w * 0.78, 1.3, 0.3, wy % 8.4 < 4 ? C.glowWarm : C.ironBlack);
+      b.box(wx, wy, zBack - d / 2 - 0.15, w * 0.8, 1.35, 0.3, wy % 8.4 < 4 ? C.glowWarm : C.ironBlack);
     }
-    // Roof crown or Nawabi chhatri accent
-    if (seed > 0.55) {
-      b.box(wx, 0.4 + h, zBack, w * 0.65, 2.2, d * 0.65, C.sandstoneDark);
-      b.cyl(wx, 2.6 + h, zBack, 0.18, 6.5, C.ironBlack);
+    if (seed > 0.52) {
+      b.box(wx, 0.4 + h, zBack, w * 0.65, 2.4, d * 0.65, C.sandstoneDark);
+      b.cyl(wx, 2.8 + h, zBack, 0.18, 7.0, C.ironBlack);
     } else {
       buildAwadhiChhatri(b, wx, 0.4 + h, zBack, 2.2, 3.6, C.domeGold);
     }
 
-    // Secondary lower Nawabi heritage shop block closer to boulevard
-    if (seed > 0.25) {
-      const sh = 6.5 + (seed * 5.0);
-      b.box(wx + 6, 0.4, 31.5, 9.5, sh, 7.5, seed > 0.5 ? C.cream : C.sandstone);
-      b.box(wx + 6, 0.4 + sh, 31.5, 10.2, 0.8, 8.2, C.terracotta);
+    // Street-facing heritage shop/haveli block
+    const sh = 6.5 + (seed * 6.0);
+    b.box(wx + 4, 0.4, 30.8, 10.5, sh, 7.5, seed > 0.5 ? C.cream : C.sandstone);
+    b.box(wx + 4, 0.4 + sh, 30.8, 11.2, 0.8, 8.2, C.terracotta);
+  }
+
+  // 2. Gomti Nagar Far-Bank Skyline (z = -50..-74) so looking north is NEVER empty
+  for (let x = -L / 2 + 12; x <= L / 2 - 12; x += 26) {
+    const wx = wrapX(x);
+    const seed = Math.abs(Math.cos(wx * 0.11));
+    const h = 18 + Math.floor(seed * 36);
+    const zNorth = -54 - seed * 18;
+    const col = towerColors[(Math.abs(Math.floor(wx)) + 2) % towerColors.length];
+    b.box(wx, 0.4, zNorth, 14, h, 12, col);
+    for (let wy = 5; wy < h - 2; wy += 5.0) {
+      b.box(wx, wy, zNorth + 6.15, 11.2, 1.5, 0.3, wy % 10 < 5 ? C.glowWarm : C.ironBlack);
+    }
+    if (seed > 0.5) {
+      b.put(Ts.dome(12), wx, 0.4 + h, zNorth, 8.0, 7.2, 8.0, C.whitePlaster);
+    } else {
+      b.box(wx, 0.4 + h, zNorth, 9, 2.6, 8, C.sandstoneDark);
     }
   }
 
-  // Avenue Trees (Gulmohar, Amaltas, Neem)
-  for (let x = -L / 2 + 12; x <= L / 2 - 12; x += 22) {
+  // 3. Thick Dense Forest Belt — Far South (Kukrail Woods, z = 66..118)
+  for (let x = -L / 2; x < L / 2; x += 14) {
     const wx = wrapX(x);
-    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 32)) continue;
+    for (let z = 66; z <= 118; z += 13) {
+      const jitterX = Math.sin(wx * 0.31 + z * 0.19) * 4.2;
+      const jitterZ = Math.cos(wx * 0.23 + z * 0.29) * 3.8;
+      const tx = wrapX(wx + jitterX);
+      const tz = z + jitterZ;
+      const scale = 0.9 + Math.abs(Math.sin(tx * 0.13 + tz * 0.17)) * 0.95;
+      const col = forestColors[Math.abs(Math.floor(tx + tz)) % forestColors.length];
+      b.cyl(tx, 0.2, tz, 0.32 * scale, 5.2 * scale, C.barkBrown);
+      b.put(Ts.blob(1), tx, 5.0 * scale, tz, 7.8 * scale, 6.2 * scale, 7.8 * scale, col);
+    }
+  }
 
-    const isAmaltas = Math.abs(wx) % 2 === 0;
+  // 4. Thick Dense Forest Belt — North Bank & Parkland (z = -34..-46 and -76..-108)
+  for (let x = -L / 2; x < L / 2; x += 15) {
+    const wx = wrapX(x);
+    for (const zBand of [-36, -44, -80, -94, -108]) {
+      const jitterX = Math.cos(wx * 0.27 + zBand * 0.17) * 4.0;
+      const jitterZ = Math.sin(wx * 0.19 + zBand * 0.23) * 3.5;
+      const tx = wrapX(wx + jitterX);
+      const tz = zBand + jitterZ;
+      const scale = 0.85 + Math.abs(Math.cos(tx * 0.11 + tz * 0.19)) * 0.9;
+      const col = forestColors[Math.abs(Math.floor(tx * 2 + tz)) % forestColors.length];
+      b.cyl(tx, 0.2, tz, 0.30 * scale, 4.8 * scale, C.barkBrown);
+      b.put(Ts.blob(1), tx, 4.8 * scale, tz, 7.2 * scale, 5.8 * scale, 7.2 * scale, col);
+    }
+  }
+
+  // 5. Lush Avenue Trees (Gulmohar, Amaltas, Neem) along both sides of boulevard
+  for (let x = -L / 2 + 8; x <= L / 2 - 8; x += 14) {
+    const wx = wrapX(x);
+    if (stations.some(s => Math.abs(wrapX(wx - s.x)) < 28)) continue;
+
+    const isAmaltas = Math.abs(Math.floor(wx)) % 2 === 0;
     const foliageCol = isAmaltas ? C.amaltasYellow : C.gulmoharRed;
 
-    // South tree
-    b.cyl(wx, 0.44, 25.2, 0.22, 4.8, C.barkBrown);
-    b.put(Ts.blob(1), wx, 5.2, 25.2, 5.2, 4.2, 5.2, foliageCol);
+    // South boulevard tree
+    b.cyl(wx, 0.44, 25.0, 0.24, 5.0, C.barkBrown);
+    b.put(Ts.blob(1), wx, 5.4, 25.0, 6.2, 4.8, 6.2, foliageCol);
 
-    // North tree
-    if (Math.abs(wx - gomtiRiverZ(wx)) > 24) {
-      b.cyl(wx, 0.44, 8.8, 0.22, 4.8, C.barkBrown);
-      b.put(Ts.blob(1), wx, 5.2, 8.8, 5.2, 4.2, 5.2, C.leafGreen);
+    // North boulevard tree (avoid river water)
+    if (8.2 > gomtiRiverZ(wx) + 12) {
+      b.cyl(wx, 0.44, 8.2, 0.24, 5.0, C.barkBrown);
+      b.put(Ts.blob(1), wx, 5.4, 8.2, 6.2, 4.8, 6.2, C.leafGreen);
     }
   }
 
-  // Heritage Street Lamps
-  for (let x = -L / 2 + 6; x <= L / 2 - 6; x += 18) {
+  // 6. Heritage Street Lamps
+  for (let x = -L / 2 + 6; x <= L / 2 - 6; x += 16) {
     const wx = wrapX(x);
     buildStreetLamp(b, wx, 22.8);
     buildStreetLamp(b, wx, 11.2);
