@@ -34,7 +34,7 @@ const stations = [
 
 function terrainH(x, z) {
   if (Math.abs(z - 17) < 7.2) return 0.0; // Flat road corridor for Pa traffic (y = 0.05)
-  if (z < -12) return -1.1; // Man Sagar Lake edge
+  if (z < -12) return -2.2; // Deep Man Sagar Lake bed below water.level = -1.0
   if (z > 65) return 0.6 + Math.sin(x * 0.03) * 4.5; // Aravalli ridge
   return 0.25;
 }
@@ -281,7 +281,7 @@ const jaipurCity = {
     ["fill", "Building Pink City havelis & bazaars", async () => ({ build: (b) => buildJaipurFill(b) })]
   ],
   start: { x: 0, z: 23.0, yaw: 0, pitch: 0.08 },
-  water: { level: -0.2 },
+  water: { level: -1.0 },
   preview: {
     land: 0xc9a07b,
     city: [0xd97d6b, 0xb85a49, 0xe6c3a1, 0xfbf4e9, 0xd4af37],

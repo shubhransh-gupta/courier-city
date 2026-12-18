@@ -260,19 +260,19 @@ function zoneAt(x, z) {
 
 function buildRoads(b) {
   const L = LT;
-  // Southern arterial avenue (z = 17) aligned so Pa traffic (y = 0.05) has 100% visible wheels
-  b.box(0, 0.01, 17, L, 0.02, 9.6, C.asphalt, { solid: false, floor: true });
-  b.box(0, 0.035, 17, L, 0.01, 0.16, C.laneYellow, { bucket: "noshadow" });
-  b.box(0, 0.035, 12.4, L, 0.01, 0.14, C.laneWhite, { bucket: "noshadow" });
-  b.box(0, 0.035, 21.6, L, 0.01, 0.14, C.laneWhite, { bucket: "noshadow" });
+  // Segment into 24m chunks so the road hugs the spherical planet cleanly with zero clipping/water bleed
+  for (let x = -L / 2; x < L / 2; x += 24) {
+    const segW = Math.min(24.4, L / 2 - x + 0.4);
+    b.box(x, 0.01, 17, segW, 0.02, 9.6, C.asphalt, { solid: false, floor: true });
+    b.box(x, 0.035, 17, 10, 0.01, 0.16, C.laneYellow, { bucket: "noshadow" });
+    b.box(x, 0.035, 12.4, segW, 0.01, 0.14, C.laneWhite, { bucket: "noshadow" });
+    b.box(x, 0.035, 21.6, segW, 0.01, 0.14, C.laneWhite, { bucket: "noshadow" });
 
-  // Footpaths along south avenue
-  b.box(0, 0.12, 23.2, L, 0.22, 2.8, C.kerbStone, { solid: false, floor: true });
-  b.box(0, 0.12, 10.8, L, 0.22, 2.8, C.kerbStone, { solid: false, floor: true });
-
-  // Kerb edge stones
-  for (let zSide of [12.2, 21.8]) {
-    b.box(0, 0.16, zSide, L, 0.10, 0.24, C.kerbDark);
+    b.box(x, 0.12, 23.2, segW, 0.22, 2.8, C.kerbStone, { solid: false, floor: true });
+    b.box(x, 0.12, 10.8, segW, 0.22, 2.8, C.kerbStone, { solid: false, floor: true });
+    for (const zSide of [12.2, 21.8]) {
+      b.box(x, 0.16, zSide, segW, 0.10, 0.24, C.kerbDark);
+    }
   }
 }
 
@@ -588,88 +588,114 @@ function buildRiverfront(b, ctx) {
 // -------------------------------------------------------------
 function buildRumiDarwaza(b, ctx) {
   const cx = 754;
-  const pz = 18;
+  const roadCenterZ = 17;
 
-  b.at(cx, pz, 0, () => {
-    // 1. The Monumental Rumi Darwaza Arch (1784)
-    // Width: 24m, Height: 16m, Depth: 5.8m
-    const gateW = 24;
-    const gateH = 15.5;
-    const gateD = 5.6;
+  // Rotate yaw = Math.PI/2 so the grand portal SPANS ACROSS the X-axis road (clear 11.6m opening: z = 11.2..22.8)
+  b.at(cx, roadCenterZ, Math.PI / 2, () => {
+    const halfClear = 5.8;
+    const pierW = 5.2;
+    const pierX = halfClear + pierW / 2; // ±8.4 (outside road corridor!)
+    const wallD = 6.2;
+    const baseH = 16.5;
 
-    // Solid Side Piers
-    b.box(-8.5, 0, 0, 7.0, gateH, gateD, C.sandstone, { solid: true });
-    b.box(8.5, 0, 0, 7.0, gateH, gateD, C.sandstone, { solid: true });
+    // 1. Projecting Semi-Octagonal Flanking Bastions (lakhani brick plaster + cream stucco bands)
+    for (const side of [-1, 1]) {
+      const px = side * pierX;
+      b.box(px, 0, 0, pierW, baseH, wallD, C.creamDark, { solid: true });
+      for (const faceZ of [-1, 1]) {
+        b.cyl(px, 0, faceZ * (wallD / 2), 2.1, baseH + 0.6, C.sandstone, { solid: false });
+        for (const by of [3.8, 7.6, 11.4, 15.2]) {
+          b.cyl(px, by, faceZ * (wallD / 2), 2.25, 0.35, C.whitePlaster);
+        }
+        // Symmetrical recessed multi-tiered arched taq niches on BOTH facades
+        for (const ty of [2.2, 6.2, 10.2, 13.4]) {
+          b.box(px, ty, faceZ * (wallD / 2 + 1.92), 1.9, 2.2, 0.28, C.terracotta);
+          b.put(Ts.dome(10), px, ty + 2.2, faceZ * (wallD / 2 + 1.85), 1.9, 1.4, 0.6, C.whitePlaster);
+        }
+      }
+      b.box(px, 0, 0, pierW + 0.7, 0.9, wallD + 0.7, C.whitePlaster);
+      b.box(px, baseH, 0, pierW + 0.6, 0.7, wallD + 0.6, C.whitePlaster);
 
-    // Sweeping Crown Arch Structure
-    b.box(0, 9.8, 0, 10.4, gateH - 9.8, gateD, C.sandstone, { solid: true });
+      // Delicate octagonal corner chhatri pavilion atop each bastion
+      const chhatriY = baseH + 0.7;
+      b.cyl(px, chhatriY, 0, 2.3, 0.45, C.cream);
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        b.cyl(px + Math.cos(a) * 1.75, chhatriY + 0.45, Math.sin(a) * 1.75, 0.16, 3.2, C.whitePlaster);
+      }
+      b.put(Ts.dome(16), px, chhatriY + 3.65, 0, 4.4, 4.2, 4.4, C.whitePlaster);
+      b.cyl(px, chhatriY + 5.75, 0, 0.12, 1.4, C.domeGold);
+    }
 
-    // Walkable Portal Passage under the gate
-    b.floor(0, 0, 9.8, gateD, 0, 0.25);
+    // 2. Pointed Four-Centered Mughal Arch & Deep Recessed Vaulted Iwan (apex ~12.2m clear above road)
+    const segs = 12;
+    for (let i = 0; i <= segs; i++) {
+      const t = (i / segs) * 2 - 1;
+      const x = t * halfClear;
+      const archBottomY = 7.4 + (1 - Math.pow(Math.abs(t), 1.35)) * 4.8;
+      const parapetTopY = 16.4 + (1 - t * t) * 3.8;
+      const segW = (halfClear * 2) / segs + 0.25;
+      const segH = parapetTopY - archBottomY;
 
-    // Ornamental Side Niche Tiers (Taqs)
-    for (let side of [-1, 1]) {
-      for (let ty = 3; ty <= 11; ty += 2.8) {
-        b.box(side * 8.5, ty, gateD / 2 + 0.05, 3.2, 1.8, 0.1, C.cream);
-        b.box(side * 8.5, ty + 0.9, gateD / 2 + 0.08, 2.6, 0.5, 0.08, C.terracotta);
+      b.box(x, archBottomY, 0, segW, segH, wallD, C.creamDark, { solid: false });
+      for (const fz of [-1, 1]) {
+        b.box(x, archBottomY - 0.15, fz * (wallD / 2 + 0.08), segW + 0.05, 0.55, 0.22, C.whitePlaster);
+        b.box(x, parapetTopY - 0.25, fz * (wallD / 2 + 0.08), segW + 0.05, 0.55, 0.22, C.whitePlaster);
+      }
+
+      // Curved parapet crown lined with radial lotus-bud guldasta pinnacles
+      const pinH = 1.6 + (1 - Math.abs(t)) * 1.1;
+      b.cyl(x, parapetTopY, 0, 0.28, pinH, C.sandstone);
+      b.put(Ts.dome(8), x, parapetTopY + pinH, 0, 0.72, 1.1, 0.72, C.whitePlaster);
+    }
+
+    // 3. Central Apex Lotus Chhatri & Brass Kalash Finial
+    buildAwadhiChhatri(b, 0, 20.1, 0, 2.0, 3.0, C.whitePlaster);
+
+    // 4. Terracotta & gold spandrel medallions (arch silhouette unobstructed)
+    for (const side of [-1, 1]) {
+      for (const fz of [-1, 1]) {
+        b.cyl(side * 4.3, 13.8, fz * (wallD / 2 + 0.12), 0.9, 0.18, C.terracotta);
+        b.cyl(side * 4.3, 13.8, fz * (wallD / 2 + 0.18), 0.48, 0.18, C.domeGold);
       }
     }
 
-    // Flanking Slender Minarets with Awadhi Guldasta Finials
-    for (let side of [-1, 1]) {
-      const mx = side * (gateW / 2 + 1.2);
-      b.cyl(mx, 0, 0, 1.1, gateH + 3.2, C.sandstone, { solid: true });
-      // Chhatri cupola on top
-      b.cyl(mx, gateH + 3.2, 0, 1.4, 0.35, C.cream);
-      b.put(Ts.dome(10), mx, gateH + 3.55, 0, 2.6, 1.8, 2.6, C.whitePlaster);
-      b.cyl(mx, gateH + 5.35, 0, 0.1, 1.0, C.domeGold);
-    }
-
-    // Central Crown Chhatri
-    buildAwadhiChhatri(b, 0, gateH, 0, 1.8, 2.8, C.whitePlaster);
-
-    // Gateway Inscription & Signboard
+    // Subtle heritage plaque on the south bastion base
     const rumiSign = makeShopSign("रूमी दरवाज़ा · १७८४", "RUMI DARWAZA · 1784", "#2c1c0e", "#f59e0b");
-    b.sign(0, 9.5, gateD / 2 + 0.1, 8.5, 1.8, rumiSign);
+    b.sign(pierX, 4.4, wallD / 2 + 2.25, 4.6, 1.15, rumiSign);
 
-    b.interact(0, 1.0, 3.2, "Admire the 1784 Awadhi Architecture of Rumi Darwaza", (g) => {
+    b.interact(pierX, 1.0, 4.2, "Admire the 1784 Awadhi Architecture of Rumi Darwaza", (g) => {
       g?.toast?.("रूमी दरवाज़ा · नवाब आसफ़-उद-दौला", "Built in 1784 as a grand famine-relief project, giving food and dignity to all!");
       g?.audio?.play?.("templeBell");
     }, 3.5);
+  });
 
-    // 2. Chowk Bazaar — Tunday Kababi Stall (x = +18)
-    b.at(18, 8, 0, () => {
-      b.box(0, 0, 0, 10, 5.5, 6, C.creamDark, { solid: true });
-      const tundaySign = makeShopSign("टुंडे कबाबी · १९०५", "TUNDAY KABABI · CHOWK", "#7f1d1d", "#fef08a");
-      b.sign(0, 3.8, 3.05, 6.8, 1.5, tundaySign);
+  // 2. Chowk Bazaar — Tunday Kababi Stall (south footpath, parallel to road)
+  b.at(cx + 20, 28, 0, () => {
+    b.box(0, 0, 0, 10, 5.5, 6, C.creamDark, { solid: true });
+    const tundaySign = makeShopSign("टुंडे कबाबी · १९०५", "TUNDAY KABABI · CHOWK", "#7f1d1d", "#fef08a");
+    b.sign(0, 3.8, -3.05, 6.8, 1.5, tundaySign, { yaw: Math.PI });
+    b.box(0, 0.44, -4.2, 2.8, 0.9, 1.2, C.ironBlack, { solid: true });
+    b.box(0, 1.35, -4.2, 2.6, 0.08, 1.0, 0xff4500, { glow: 0xff3300 });
+    b.interact(0, 1.0, -5.2, "Taste original melt-in-mouth Galouti Kebabs", (g) => {
+      g?.toast?.("टुंडे कबाबी के गलावटी कबाब", "160 secret aromatic spices blended into legendary melt-in-your-mouth Awadhi kebabs!");
+      g?.audio?.play?.("sizzle");
+    }, 2.6);
+  });
 
-      // Charcoal Sigri with glowing embers
-      b.box(0, 0.44, 4.2, 2.8, 0.9, 1.2, C.ironBlack, { solid: true });
-      b.box(0, 1.35, 4.2, 2.6, 0.08, 1.0, 0xff4500, { glow: 0xff3300 });
-
-      b.interact(0, 1.0, 5.2, "Taste original melt-in-mouth Galouti Kebabs", (g) => {
-        g?.toast?.("टुंडे कबाबी के गलावटी कबाब", "160 secret aromatic spices blended into legendary melt-in-your-mouth Awadhi kebabs!");
-        g?.audio?.play?.("sizzle");
-      }, 2.6);
-    });
-
-    // 3. Asghar Ali Ittar Stall (x = -18)
-    b.at(-18, 8, 0, () => {
-      b.box(0, 0, 0, 10, 5.5, 6, C.whitePlaster, { solid: true });
-      const ittarSign = makeShopSign("असगर अली इतर", "ASGHAR ALI ITTAR & PERFUMES", "#14532d", "#bbf7d0");
-      b.sign(0, 3.8, 3.05, 6.8, 1.5, ittarSign);
-
-      // Glass perfume decanters on table
-      b.box(0, 0.44, 4.2, 2.8, 0.9, 1.2, C.darkTeak, { solid: true });
-      for (let dx = -0.8; dx <= 0.8; dx += 0.5) {
-        b.cyl(dx, 1.34, 4.2, 0.1, 0.35, C.domeGold);
-      }
-
-      b.interact(0, 1.0, 5.2, "Sample pure Ruh Gulab & Mitti Attar", (g) => {
-        g?.toast?.("रूह-ए-गुलाब और मिट्टी का इत्र", "The unforgettable fragrance of fresh summer rain meeting the parched earth of Awadh.");
-        g?.audio?.play?.("pour");
-      }, 2.6);
-    });
+  // 3. Asghar Ali Ittar Stall (south footpath, parallel to road)
+  b.at(cx - 20, 28, 0, () => {
+    b.box(0, 0, 0, 10, 5.5, 6, C.whitePlaster, { solid: true });
+    const ittarSign = makeShopSign("असगर अली इतर", "ASGHAR ALI ITTAR & PERFUMES", "#14532d", "#bbf7d0");
+    b.sign(0, 3.8, -3.05, 6.8, 1.5, ittarSign, { yaw: Math.PI });
+    b.box(0, 0.44, -4.2, 2.8, 0.9, 1.2, C.darkTeak, { solid: true });
+    for (let dx = -0.8; dx <= 0.8; dx += 0.5) {
+      b.cyl(dx, 1.34, -4.2, 0.1, 0.35, C.domeGold);
+    }
+    b.interact(0, 1.0, -5.2, "Sample pure Ruh Gulab & Mitti Attar", (g) => {
+      g?.toast?.("रूह-ए-गुलाब और मिट्टी का इत्र", "The unforgettable fragrance of fresh summer rain meeting the parched earth of Awadh.");
+      g?.audio?.play?.("pour");
+    }, 2.6);
   });
 }
 
