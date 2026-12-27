@@ -3,6 +3,7 @@ import { surface, column, keys, lcd } from './sdk/src/surface.mjs';
 
 export function openRoom(signal) {
   return createRoom({
+    signal,
     game: { id: 'courier-city', name: 'Courier City' },
     maxPlayers: 1, localControllers: false, peer: false, relay: DEFAULT_RELAY,
     inputFilter: ({ input }) =>
@@ -155,10 +156,11 @@ function gameplay(mode) {
   B.updaters.unshift(update);
   B.onUpdate(release);
   return {
-    read(next) {
+    read(next, recovered) {
       const previous = input.buttons;
       input = next;
-      const down = index => next.buttons[index] > 0.5 && previous[index] <= 0.5;
+      // Restore held controls without pressing Board or Get out a second time.
+      const down = index => !recovered && next.buttons[index] > 0.5 && previous[index] <= 0.5;
       if (down(9) || (mode === 'drive' && down(3))) {
         if (document.pointerLockElement) document.exitPointerLock();
         return window.__ctx.pause.open();
@@ -246,9 +248,9 @@ export function attach(room, status) {
     }
   } });
   const off = [
-    room.on('input', ({ playerId, input }) => {
+    room.on('input', ({ playerId, input, recovered }) => {
       if (!active || playerId !== owner) return;
-      if (game && mode === phase()) game.read(input);
+      if (game && mode === phase()) game.read(input, recovered);
       refresh();
     }),
     room.on('event', ({ playerId, event: name, payload }) => {

@@ -2,9 +2,14 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { preview } from 'vite';
+import { EventEmitter, once } from 'node:events';
+import { createRequire } from 'node:module';
 
 const sdk = path => pathToFileURL(resolve(process.argv[2], path));
+await checkCancellation();
+if (process.argv.includes('--adapter-only')) process.exit();
+
+const { preview } = await import('vite');
 const { networkRelay } = await import(sdk('tests/network-relay-fixture.mjs'));
 const { withControllerTest, waitFor } = await import(sdk('testing/index.mjs'));
 const timeoutMs = 180000;
@@ -97,4 +102,124 @@ try {
 } finally {
   await server?.close();
   await relay.close();
+}
+
+// Delay the relay welcome after hello, when aborting fetch alone no longer helps.
+async function checkCancellation() {
+  const { openRoom } = await import('../dist/phone/controls.js');
+  const { WebSocketServer } = createRequire(sdk('package.json'))('ws');
+  const server = new WebSocketServer({ host: '127.0.0.1', port: 0 });
+  const original = globalThis.fetch;
+  const deadline = { signal: AbortSignal.timeout(4000) };
+  let attempts = 0;
+  async function hello() {
+    const [socket] = await once(server, 'connection', deadline);
+    const [raw] = await once(socket, 'message', deadline);
+    const frame = JSON.parse(raw);
+    assert.equal(frame.type, 'hello');
+    assert.equal(frame.role, 'host');
+    return socket;
+  }
+  try {
+    await once(server, 'listening', deadline);
+    const endpoint = 'ws://127.0.0.1:' + server.address().port;
+    globalThis.fetch = async (url, options) => {
+      assert.equal(url, 'https://controller.plus/relay/api/rooms');
+      assert.equal(options.credentials, 'omit');
+      assert.equal(options.referrerPolicy, 'no-referrer');
+      assert.equal(options.redirect, 'error');
+      return Response.json({ endpoint, room: 'LOCAL1', joinCode: ++attempts === 1 ? 'STALE' : 'SAMPLE' });
+    };
+    const cancel = new AbortController();
+    const first = hello();
+    const result = openRoom(cancel.signal).then(room => room.close(), error => error);
+    const pending = await first;
+    cancel.abort();
+    const second = hello();
+    const retry = openRoom(new AbortController().signal);
+    const fresh = await second;
+    const overlap = pending.readyState === pending.OPEN;
+    const welcome = JSON.stringify({ v: 1, type: 'welcome', role: 'host', room: 'LOCAL1', wire: 1 });
+    if (overlap) pending.send(welcome);
+    fresh.send(welcome);
+    const room = await retry;
+    const closed = once(fresh, 'close', { signal: AbortSignal.timeout(9000) });
+    try {
+      assert.equal(overlap, false, 'Cancelled socket still open at the next hello');
+      assert.equal(await result, cancel.signal.reason);
+      assert.equal(attempts, 2);
+      assert.equal(room.joinCode, 'SAMPLE');
+      await checkHeldActions(room, fresh);
+    } finally {
+      room.close();
+    }
+    await closed;
+    assert.equal(server.clients.size, 0);
+    console.log('Pending room cancellation and held actions passed');
+  } finally {
+    globalThis.fetch = original;
+    for (const socket of server.clients) socket.terminate();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+
+// Use the real SDK stale-input timer and the adapter's KeyE path, without loading a city.
+async function checkHeldActions(room, socket) {
+  const { attach } = await import('../dist/phone/controls.js');
+  const { NEUTRAL } = await import('../dist/phone/sdk/src/controls.mjs');
+  const { encodeInput, encodeRelayed } = await import('../dist/phone/sdk/src/wire.mjs');
+  const inputs = new EventEmitter();
+  const off = room.on('input', event => inputs.emit('sample', event));
+  const player = { mode: 'walk', orbit: {}, keys: new Set(['KeyA']), x: 0, z: 0 };
+  const ride = { shown: true, x: 1, z: 0 };
+  const B = { updaters: [], onUpdate(fn) { this.updaters.push(fn); } };
+  const presses = [];
+  const fixture = {
+    window: { __ready: true, __ctx: { player, vehicles: { ride }, B } },
+    document: { querySelector: id => ({
+      '#home': { hidden: true }, '#pause': { hidden: true }, '#prompt.show': { textContent: 'Get in the auto' }
+    })[id] },
+    requestAnimationFrame: () => 0, cancelAnimationFrame() {},
+    KeyboardEvent: class extends Event { constructor(type, { code }) { super(type); this.code = code; } },
+    dispatchEvent(event) { if (event.type === 'keydown') presses.push(event.code); }
+  };
+  let seq = 0;
+  async function sample(button) {
+    const received = once(inputs, 'sample', { signal: AbortSignal.timeout(3000) });
+    if (button !== undefined) {
+      const input = NEUTRAL();
+      if (button >= 0) input.buttons[button] = 1;
+      socket.send(encodeRelayed('p1', encodeInput(input, ++seq)));
+    }
+    return (await received)[0];
+  }
+  for (const key of Object.keys(fixture)) assert(!(key in globalThis));
+  Object.assign(globalThis, fixture);
+  try {
+    socket.send(JSON.stringify({ v: 1, type: 'state', room: {
+      players: [{ id: 'p1', name: 'Player', connected: true, link: 1 }]
+    } }));
+    for (const button of [0, 1]) {
+      ride.riding = button === 1;
+      player.mode = ride.riding ? 'ride' : 'walk';
+      await sample(button); // Already held when control returns.
+      const detach = attach(room, () => {});
+      try {
+        const released = await sample(); // No refresh until the SDK releases the hold.
+        assert.equal(released.input.buttons[button], 0);
+        assert.equal((await sample(button)).recovered, true);
+        assert.deepEqual(presses, [], 'Recovered input repeated ' + (button ? 'Get out' : 'Board'));
+        await sample(-1);
+        await sample(button);
+        assert.deepEqual(presses.splice(0), ['KeyE']);
+        assert(player.keys.has('KeyA'));
+      } finally {
+        detach();
+      }
+      await sample(-1);
+    }
+  } finally {
+    off();
+    for (const key of Object.keys(fixture)) delete globalThis[key];
+  }
 }

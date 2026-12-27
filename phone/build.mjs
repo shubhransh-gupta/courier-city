@@ -4,9 +4,9 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const sdk = process.argv[2];
 if (!sdk) throw new Error('Usage: npm run build:phone -- ../sdk');
-const pin = 'ae799eefe9eb24729b8b618383e7f55287abbe8f'; // v0.40.2
+const pin = '08ad2c496161f45fec3d245393fb7943b12c342d'; // v0.41.6
 const git = (...args) => execFileSync('git', ['-C', sdk, ...args]);
-if (git('rev-parse', 'HEAD').toString().trim() !== pin) throw new Error('Expected Controller+ SDK v0.40.2');
+if (git('rev-parse', 'HEAD').toString().trim() !== pin) throw new Error('Expected Controller+ SDK v0.41.6');
 
 // Read blobs from the pinned tree, never run SDK build scripts or copy working changes.
 mkdirSync('dist/phone/sdk/src', { recursive: true });
