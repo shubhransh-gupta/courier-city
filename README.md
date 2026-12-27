@@ -139,6 +139,25 @@ Access the latest deployment on any browser:
    npm run preview
    ```
 
+### Optional phone controls
+
+The normal build and dev server work without Controller+. To make the phone edition, use Node 22+ and a separate checkout of the [SDK](https://github.com/controller-plus/sdk).
+
+```bash
+git clone --depth 1 --branch v0.41.6 https://github.com/controller-plus/sdk.git ../sdk
+npm run build:phone -- ../sdk
+npm run preview -- --host 127.0.0.1
+```
+
+- Choose **Play by phone** and **Connect** on the computer. Keep the invitation private. Scan the code on the computer with your phone camera, choose **Join in your browser**, then **Play** or **Skip**. No app or account is needed.
+- **P1 PHONE** shares the single local player. Choose a city, tap a landmark and **Walk in**. Move with the left stick (full travel runs) and look with the right. **Start** opens the existing pause menu. Choose **Resume** to return. The world keeps moving in this menu.
+- Tap **Auto** to summon a rickshaw. Walk up facing it until **Use** changes to **Board**. **Send off** dismisses a nearby auto. Turn the wheel and hold Gas or Brake. The pedals act like W and S, so holding Brake reverses. Tap **Horn** or **Get out**. The paddles look left and right.
+- Return to the same phone tab after a drop and tap **Take control**. The relay normally reserves the seat for five minutes. Click the phone badge on the computer to disconnect or retry (press Esc first if the mouse is locked). Changing planets by reloading ends the room. Rebuild with `npm run build` to remove phone support.
+
+The optional build reads SDK commit `08ad2c496161f45fec3d245393fb7943b12c342d` from Git and ships its browser modules and separate [SDK Integration License](https://github.com/controller-plus/sdk/blob/08ad2c496161f45fec3d245393fb7943b12c342d/LICENSE.md) under `dist/phone/sdk/`. Keep that license with the build. Only **Connect** or **Retry** imports the local `src/relay-host.mjs`, `src/surface.mjs` and their dependencies. The game sends the title, game ID (`courier-city`) and one-seat limit to `https://controller.plus/relay/api/rooms` and uses the returned secure WebSocket for pairing, input and private control layouts. There is no peer connection, public game state or game-side analytics. The Controller+ service sees connection metadata, the phone's chosen name and controls. It serves the current phone UI separately and may count usage with a browser ID ([privacy](https://controller.plus/privacy)).
+
+For a loopback test with a simulated phone, install the locked dependencies for testing with `npm ci --ignore-scripts` here and `npm ci --prefix ../sdk --omit=dev --ignore-scripts`. After the phone build, run `node phone/test.mjs ../sdk --adapter-only` for the connection and held-input checks without a browser or `node phone/test.mjs ../sdk` for the full test with sandboxed Chrome or Chromium. The test substitutes the SDK's local relay fixture for the room service.
+
 ---
 
 ## 📁 Project Structure
